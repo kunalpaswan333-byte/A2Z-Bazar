@@ -1,0 +1,6 @@
+{
+  "name": "A2Z Bazar",
+  "description": "Local Marketplace, Food Delivery & Rides in Birpara",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

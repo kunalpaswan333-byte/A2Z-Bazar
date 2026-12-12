@@ -1,0 +1,555 @@
+{
+  "adminCredentialHash": null,
+  "settings": {
+    "announcement": "A2Z Bazar Birpara — Min Order ₹50 • Free Delivery ₹100+ • Local Rides ₹12 Base",
+    "headline": "Fast Food, Groceries, Fresh Veg, Sweets & Local Rides in Birpara",
+    "minOrderAmount": 50,
+    "smallOrderFee": 15,
+    "freeDeliveryAbove": 100,
+    "platformFee": 5,
+    "foodCommissionPct": 5,
+    "riderCommissionPct": 2,
+    "cosmeticCommissionPct": 0,
+    "rideBaseFare": 12,
+    "ridePerKmInside": 4,
+    "ridePerKmOutside": 8,
+    "shopOpen": true,
+    "riderOnDuty": true,
+    "channelUrl": "https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00",
+    "supportPhone": "",
+    "ownerSettlement": {
+      "accountHolder": "Kunal Paswan",
+      "bankName": "UCO Bank",
+      "branchName": "Ethalbari Branch",
+      "accountNumber": "36060110007211",
+      "ifscCode": "UCBA0003606",
+      "upiId": "kunalpaswan@uco"
+    }
+  },
+  "incomingRider": {
+    "name": "Deepak Roy",
+    "phone": "+91 9832011223",
+    "vehicle": "WB-74-AR-4102 (Bike)",
+    "eta": "5 mins away",
+    "status": "Heading to Pickup"
+  },
+  "routePresets": [
+    {
+      "id": "r1",
+      "pickup": "Birpara Chowpathy",
+      "drop": "Birpara Railway Station",
+      "zone": "inside",
+      "distanceKm": 2
+    },
+    {
+      "id": "r2",
+      "pickup": "Birpara Chowpathy",
+      "drop": "Telipara Checkpost",
+      "zone": "outside",
+      "distanceKm": 8
+    },
+    {
+      "id": "r3",
+      "pickup": "Birpara Chowpathy",
+      "drop": "Gairkata Bazar",
+      "zone": "outside",
+      "distanceKm": 12
+    },
+    {
+      "id": "r4",
+      "pickup": "Birpara Chowpathy",
+      "drop": "Dalgaon",
+      "zone": "outside",
+      "distanceKm": 5
+    },
+    {
+      "id": "r5",
+      "pickup": "Birpara Chowpathy",
+      "drop": "Ethalbari",
+      "zone": "outside",
+      "distanceKm": 7
+    },
+    {
+      "id": "r6",
+      "pickup": "Telipara Checkpost",
+      "drop": "Ethalbari",
+      "zone": "outside",
+      "distanceKm": 6
+    }
+  ],
+  "promos": [
+    {
+      "code": "BIRPARA10",
+      "description": "10% off up to ₹30 on orders ₹100+",
+      "type": "percent",
+      "value": 10,
+      "maxDiscount": 30,
+      "minOrder": 100,
+      "active": true
+    },
+    {
+      "code": "FREEDEL",
+      "description": "Free local delivery on ₹50+ orders",
+      "type": "free_delivery",
+      "value": 0,
+      "minOrder": 50,
+      "active": true
+    }
+  ],
+  "products": [
+    {
+      "id": "item-1",
+      "name": "Steamed Chicken Momos",
+      "shopName": "Birpara Momo & Roll Hub",
+      "category": "Fast Food & Momos",
+      "price": 70,
+      "variantLabel": "8 pcs",
+      "variants": [
+        {
+          "label": "6 pcs (Half)",
+          "price": 50
+        },
+        {
+          "label": "8 pcs (Full)",
+          "price": 70
+        }
+      ],
+      "isVeg": false,
+      "inStock": true,
+      "rating": "4.8",
+      "eta": "25 mins",
+      "emoji": "🥟"
+    },
+    {
+      "id": "item-2",
+      "name": "Special Rasgulla & Sandesh Box",
+      "shopName": "Chowpathy Mistanna Bhandar",
+      "category": "Sweets & Bakery",
+      "price": 120,
+      "variantLabel": "500g Box",
+      "variants": [
+        {
+          "label": "250g Box",
+          "price": 65
+        },
+        {
+          "label": "500g Box",
+          "price": 120
+        }
+      ],
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.9",
+      "eta": "30 mins",
+      "emoji": "🍬"
+    },
+    {
+      "id": "item-3",
+      "name": "Miniket Rice Pack",
+      "shopName": "Ramesh Ration & Grocery",
+      "category": "Grocery & Ration",
+      "price": 290,
+      "variantLabel": "5 kg",
+      "variants": [
+        {
+          "label": "1 kg",
+          "price": 62
+        },
+        {
+          "label": "5 kg",
+          "price": 290
+        }
+      ],
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.7",
+      "eta": "35 mins",
+      "emoji": "🌾"
+    },
+    {
+      "id": "item-4",
+      "name": "Fresh Seasonal Vegetables Basket",
+      "shopName": "Birpara Haat Fresh",
+      "category": "Fresh Veg & Fruits",
+      "price": 85,
+      "variantLabel": "2 kg Assorted",
+      "variants": [
+        {
+          "label": "1 kg Small",
+          "price": 50
+        },
+        {
+          "label": "2 kg Assorted",
+          "price": 85
+        }
+      ],
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.6",
+      "eta": "30 mins",
+      "emoji": "🥬"
+    },
+    {
+      "id": "item-5",
+      "name": "Herbal Lip & Skin Care Kit",
+      "shopName": "Glamour Corner Birpara",
+      "category": "Cosmetics & Care",
+      "price": 180,
+      "variantLabel": "Combo Pack",
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.7",
+      "eta": "40 mins",
+      "emoji": "💄"
+    },
+    {
+      "id": "item-6",
+      "name": "Veg Chowmein & Chilli Paneer",
+      "shopName": "Birpara Momo & Roll Hub",
+      "category": "Fast Food & Momos",
+      "price": 110,
+      "variantLabel": "Full Combo",
+      "variants": [
+        {
+          "label": "Half Plate",
+          "price": 65
+        },
+        {
+          "label": "Full Combo",
+          "price": 110
+        }
+      ],
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.8",
+      "eta": "25 mins",
+      "emoji": "🍜"
+    },
+    {
+      "id": "item-7",
+      "name": "Wireless Earbuds & Fast Cable",
+      "shopName": "Station Road Digital",
+      "category": "Electronics",
+      "price": 799,
+      "variantLabel": "Type-C Case",
+      "inStock": true,
+      "rating": "4.5",
+      "eta": "45 mins",
+      "emoji": "🎧"
+    },
+    {
+      "id": "item-8",
+      "name": "Stainless Steel Tiffin Box",
+      "shopName": "Sen Home & Kitchen",
+      "category": "Home & Kitchen",
+      "price": 240,
+      "variantLabel": "3-Tier",
+      "inStock": true,
+      "rating": "4.6",
+      "eta": "40 mins",
+      "emoji": "🍱"
+    },
+    {
+      "id": "item-9",
+      "name": "Cotton Everyday Kurti & Dupatta",
+      "shopName": "Dooars Vastra Clothing",
+      "category": "Clothing",
+      "price": 499,
+      "variantLabel": "M / L / XL",
+      "variants": [
+        {
+          "label": "Medium (M)",
+          "price": 499
+        },
+        {
+          "label": "Large (L)",
+          "price": 499
+        },
+        {
+          "label": "XL Size",
+          "price": 529
+        }
+      ],
+      "isVeg": true,
+      "inStock": true,
+      "rating": "4.8",
+      "eta": "35 mins",
+      "emoji": "👕"
+    }
+  ],
+  "orders": [
+    {
+      "id": "RIDE-8609",
+      "kind": "ride",
+      "type": "Shared Toto",
+      "customerName": "Ananya Sen",
+      "customerPhone": "9876501234",
+      "summary": "Shared Toto (Inside Birpara, 2 km): Birpara Chowpathy → Birpara Railway Station",
+      "deliveryAddress": "Birpara Railway Station",
+      "landmark": "Pickup: Birpara Chowpathy",
+      "paymentMethod": "UPI",
+      "upiApp": "Any UPI App",
+      "upiId": "rahul.pay@uco",
+      "subtotal": 16,
+      "deliveryFee": 0,
+      "platformFee": 5,
+      "discountAmount": 0,
+      "grossAmount": 21,
+      "settlementAccount": {
+        "accountHolder": "Kunal Paswan",
+        "bankName": "UCO Bank",
+        "branchName": "Ethalbari Branch",
+        "accountNumber": "36060110007211",
+        "ifscCode": "UCBA0003606",
+        "upiId": "kunalpaswan@uco"
+      },
+      "status": "Rider Assigned",
+      "riderName": "Deepak Roy",
+      "riderVehicle": "WB-74-AR-4102 (Bike)",
+      "deliveryOtp": "4821",
+      "otpVerified": false,
+      "createdAt": "08:17 AM"
+    },
+    {
+      "id": "A2Z-2041",
+      "kind": "marketplace",
+      "type": "Delivery",
+      "customerName": "Ananya Sen",
+      "customerPhone": "9876501234",
+      "summary": "Special Rasgulla & Sandesh Box (500g Box × 1), Steamed Chicken Momos (8 pcs × 1)",
+      "deliveryAddress": "Station Road, Near Durga Mandir, Birpara",
+      "landmark": "Near Durga Mandir",
+      "paymentMethod": "COD",
+      "subtotal": 190,
+      "deliveryFee": 0,
+      "platformFee": 5,
+      "discountAmount": 0,
+      "grossAmount": 195,
+      "settlementAccount": {
+        "accountHolder": "Kunal Paswan",
+        "bankName": "UCO Bank",
+        "branchName": "Ethalbari Branch",
+        "accountNumber": "36060110007211",
+        "ifscCode": "UCBA0003606",
+        "upiId": "kunalpaswan@uco"
+      },
+      "status": "Out for Delivery",
+      "riderName": "Deepak Roy",
+      "riderVehicle": "WB-74-AR-4102 (Bike)",
+      "deliveryOtp": "6418",
+      "otpVerified": false,
+      "createdAt": "Today, 10:15 AM"
+    }
+  ],
+  "settlementRecords": [
+    {
+      "id": "SET-1796804221695-479",
+      "orderId": "RIDE-8609",
+      "kind": "ride",
+      "paymentMethod": "UPI",
+      "grossAmount": 21,
+      "platformFee": 5,
+      "directUpiAmount": 21,
+      "upiUtr": "",
+      "upiApp": "Any UPI App",
+      "receiverAccountHolder": "Kunal Paswan",
+      "receiverBank": "UCO Bank",
+      "receiverBranch": "Ethalbari Branch",
+      "receiverAccountNumber": "36060110007211",
+      "receiverIfsc": "UCBA0003606",
+      "receiverUpiId": "kunalpaswan@uco",
+      "status": "Settled via UPI",
+      "createdAt": "08:17 AM"
+    },
+    {
+      "id": "SET-1796297262714-961",
+      "orderId": "A2Z-2041",
+      "kind": "marketplace",
+      "paymentMethod": "COD",
+      "grossAmount": 195,
+      "platformFee": 5,
+      "directUpiAmount": 0,
+      "deliveryOtp": "6418",
+      "receiverAccountHolder": "Kunal Paswan",
+      "receiverBank": "UCO Bank",
+      "receiverBranch": "Ethalbari Branch",
+      "receiverAccountNumber": "36060110007211",
+      "receiverIfsc": "UCBA0003606",
+      "receiverUpiId": "kunalpaswan@uco",
+      "status": "COD (4-digit OTP)",
+      "createdAt": "Today, 10:15 AM"
+    }
+  ],
+  "users": [
+    {
+      "id": "u-admin-1796299484266",
+      "name": "Kunal Paswan",
+      "phone": "8016235566",
+      "email": "kunalpaswan333@gmail.com",
+      "role": "admin",
+      "pinHash": "54808c1198b84b69aaac640627f4d589:edeec8d9d6e914e277122ae0a2660e517955cfbb1ee3d69fda4965446ef6345543d1a26ae2dfd4a8cc3452d3162d9064d56d317a533e9f0b9db5a23086294aa8",
+      "emailVerified": true,
+      "upiId": "kunalpaswan@uco",
+      "upiVerified": true,
+      "savedAddresses": [
+        "Birpara Chowpathy, Main Road",
+        "Station Road, Near Durga Mandir, Birpara",
+        "Gairkata Bazar, Main Crossing",
+        "Ethalbari Bazar, Near UCO Bank",
+        "Telipara Checkpost, NH-31C"
+      ],
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": true,
+        "rider": true
+      }
+    },
+    {
+      "id": "u-1",
+      "name": "Ananya Sen",
+      "phone": "9876501234",
+      "email": "ananya@example.com",
+      "role": "customer",
+      "upiId": "rahul.pay@uco",
+      "upiVerified": true,
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": false,
+        "rider": false
+      }
+    },
+    {
+      "id": "u-2",
+      "name": "Ramesh Kitchen",
+      "phone": "9832009988",
+      "email": "ramesh@example.com",
+      "role": "seller",
+      "upiId": "ramesh.store@okaxis",
+      "upiVerified": true,
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": true,
+        "rider": false
+      }
+    },
+    {
+      "id": "u-3",
+      "name": "Deepak Roy",
+      "phone": "9832011223",
+      "email": "deepak@example.com",
+      "role": "rider",
+      "upiId": "deepak.rider@paytm",
+      "upiVerified": true,
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": false,
+        "rider": true
+      }
+    },
+    {
+      "id": "u-1796298990999",
+      "name": "Aarav Verma",
+      "phone": "9896298983",
+      "email": "aarav.1796298983@example.com",
+      "role": "customer",
+      "emailVerified": false,
+      "savedAddresses": [
+        "Birpara Chowpathy, Main Road",
+        "Station Road, Near Durga Mandir, Birpara",
+        "Gairkata Bazar, Main Crossing",
+        "Ethalbari Bazar, Near UCO Bank",
+        "Telipara Checkpost, NH-31C"
+      ],
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": false,
+        "rider": false
+      }
+    },
+    {
+      "id": "u-1796299469649",
+      "name": "Rohan Chetri 1796299457",
+      "phone": "9796299457",
+      "email": "rohan.1796299457@example.com",
+      "role": "customer",
+      "pinHash": "6249b6d3006f32c3c6e4f809d8e93907:c0615e32ebcad83b32786952e6230b9f09a22bdca6df6b78e13bf8c032425d9d97e5d3a5ac6297581a173fe9f4394e6d2a96eabde3f1bb90f9dad56f82d1720f",
+      "emailVerified": false,
+      "savedAddresses": [
+        "Birpara Chowpathy, Main Road",
+        "Station Road, Near Durga Mandir, Birpara",
+        "Gairkata Bazar, Main Crossing",
+        "Ethalbari Bazar, Near UCO Bank",
+        "Telipara Checkpost, NH-31C"
+      ],
+      "permissions": {
+        "shopping": true,
+        "rides": true,
+        "seller": false,
+        "rider": false
+      }
+    }
+  ],
+  "pendingRequests": [
+    {
+      "id": "req-1",
+      "name": "Suman Ghosh",
+      "phone": "9800112233",
+      "email": "suman.food@example.com",
+      "role": "seller",
+      "shopName": "Birpara Momo & Roll Hub",
+      "category": "Fast Food & Momos",
+      "upiId": "suman.food@ybl",
+      "upiVerified": true,
+      "note": "Owner & shop photos + ₹1 UPI verified",
+      "submittedAt": "Today"
+    },
+    {
+      "id": "req-2",
+      "name": "Bikash Oraon",
+      "phone": "9733112244",
+      "email": "bikash.rider@example.com",
+      "role": "rider",
+      "vehicleType": "Toto",
+      "vehicleNumber": "WB-74-E-8821",
+      "depositRequired": 500,
+      "upiId": "bikash.toto@okaxis",
+      "upiVerified": true,
+      "note": "Toto • ₹500 deposit • ID, RC & ₹1 UPI verified",
+      "submittedAt": "Today"
+    }
+  ],
+  "supportLogs": [
+    {
+      "id": "sup-init",
+      "sender": "System",
+      "message": "WhatsApp Support & Channel routing active.",
+      "time": "Active"
+    }
+  ],
+  "pendingFirebaseSignups": [],
+  "seenAuthEntries": [
+    {
+      "name": "Aarav Verma",
+      "phone": "9896298983",
+      "email": "aarav.1796298983@example.com",
+      "nameNormalized": "aarav verma",
+      "phoneNormalized": "9896298983",
+      "emailNormalized": "aarav.1796298983@example.com",
+      "firstSeenAt": "2026-12-03T11:56:30.999Z"
+    },
+    {
+      "name": "Rohan Chetri 1796299457",
+      "phone": "9796299457",
+      "email": "rohan.1796299457@example.com",
+      "nameNormalized": "rohan chetri 1796299457",
+      "phoneNormalized": "9796299457",
+      "emailNormalized": "rohan.1796299457@example.com",
+      "firstSeenAt": "2026-12-03T12:04:29.713Z"
+    }
+  ]
+}

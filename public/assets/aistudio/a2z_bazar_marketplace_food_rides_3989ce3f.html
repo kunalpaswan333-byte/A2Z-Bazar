@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2Z Bazar — Shopping, Food & Local Rides</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#FCEE00',
+              yellowHover: '#F5E400',
+              black: '#111111',
+              charcoal: '#1A1A1A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #F8F9FA;
+      color: #111111;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fluid-hero-title {
+      font-size: clamp(1.25rem, 2.8vw, 2.15rem);
+      line-height: 1.15;
+    }
+    .fluid-section-title {
+      font-size: clamp(1.05rem, 2vw, 1.4rem);
+    }
+    .pb-safe {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#FCEE00] selection:text-[#111111]">
+
+  <!-- Reusable Exact A2Z Bazar Brand Logo SVG Template (Yellow #FCEE00 + Black Calligraphic 'A' with Flourish) -->
+  <template id="a2z-logo-template">
+    <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="A2Z Bazar Logo">
+      <rect width="200" height="200" fill="#FCEE00"/>
+      <path d="M98 65 C 132 63, 134 90, 102 97 C 66 105, 30 116, 36 140 C 42 162, 74 152, 106 128 C 136 105, 168 95, 176 114 C 181 126, 172 138, 161 139"
+            fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M74 42 C 88 35, 101 36, 108 50 L 146 140 C 151 151, 158 153, 169 151 L 169 154 C 153 158, 138 154, 132 140 L 117 104 L 78 104 L 66 136 C 63 144, 66 148, 76 149 L 76 152 L 54 152 L 54 149 C 60 148, 63 144, 66 136 L 99 50 C 94 42, 85 41, 74 45 Z M 101 58 L 80 100 L 115 100 Z"
+            fill="#111111"/>
+    </svg>
+  </template>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal (No browser alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-slide-up border border-neutral-200">
+      <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold text-[#111111]">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-neutral-600 mt-2 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button type="button" id="confirm-cancel-btn" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-100 transition">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Silent WhatsApp Support Modal (Routes silently without exposing personal numbers) -->
+  <div id="support-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 animate-slide-up border border-neutral-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="brand-logo-slot w-10 h-10 rounded-xl bg-[#FCEE00] overflow-hidden border border-black/10 shrink-0"></div>
+          <div>
+            <h3 class="text-base font-extrabold text-[#111111]">A2Z Bazar Support</h3>
+            <p class="text-xs text-neutral-500">Direct WhatsApp Assistance &amp; Channel</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSupportModal()" class="min-w-[40px] min-h-[40px] rounded-xl hover:bg-neutral-100 text-neutral-500 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="submitSupportRequest(event)" class="space-y-3">
+        <div>
+          <label for="support-message-input" class="block text-xs font-bold text-neutral-700 mb-1">Your Message</label>
+          <textarea id="support-message-input" rows="3" required placeholder="Write your query for A2Z Bazar support..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111]"></textarea>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="submit"
+            class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] font-extrabold text-xs transition">
+            Send &amp; Open WhatsApp
+          </button>
+          <a id="modal-channel-link" href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer"
+            class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+            Join Channel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: FIRST-SCREEN LOGIN & ROLE-DIVIDED ONBOARDING                  -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#FFFDF0] via-white to-[#F3F4F6]">
+    <!-- Top Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="brand-logo-slot w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FCEE00] overflow-hidden border border-black/10 shadow-xs shrink-0"></div>
+        <div>
+          <span class="text-lg sm:text-xl font-black tracking-tight text-[#111111] block leading-none">A2Z Bazar</span>
+          <span class="text-[11px] font-semibold text-neutral-500">Marketplace, Food &amp; Local Rides</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a id="auth-channel-link" href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer"
+           class="min-h-[42px] inline-flex items-center px-3 sm:px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-xs font-bold text-[#111111] border border-neutral-200 transition">
+          Join Channel
+        </a>
+        <button type="button" onclick="openSupportModal('Hello A2Z Bazar Support, I need assistance with login/onboarding.')"
+          class="min-h-[42px] inline-flex items-center px-3 sm:px-3.5 py-2 rounded-xl bg-[#FCEE00] hover:bg-[#F5E400] text-xs font-extrabold text-[#111111] border border-black/10 transition">
+          Support
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Enterprise Split-Screen on Desktop/Tablet, Compact Card on Mobile -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left Brand Showcase Panel -->
+        <div class="lg:col-span-5 bg-[#111111] text-white rounded-3xl p-5 sm:p-7 lg:p-8 space-y-5 shadow-xl">
+          <div class="flex items-center gap-3.5">
+            <div class="brand-logo-slot w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#FCEE00] overflow-hidden shrink-0"></div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FCEE00]/20 text-[#FCEE00] text-[10px] font-extrabold uppercase tracking-wider">A2Z Bazar</span>
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white mt-0.5">
+                Everything Local, One App
+              </h1>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            Shop fresh groceries, fast food, sweets, cosmetics &amp; electronics, or book local Toto, Bike &amp; parcel delivery with verified OTP handover.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 pt-1">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <span class="w-8 h-8 rounded-xl bg-[#FCEE00] text-[#111111] flex items-center justify-center text-xs font-black shrink-0">01</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">Shopping &amp; Food</div>
+                <div class="text-[11px] text-neutral-400">₹50 min order • Free delivery ₹100+</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <span class="w-8 h-8 rounded-xl bg-[#FCEE00] text-[#111111] flex items-center justify-center text-xs font-black shrink-0">02</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">Rides &amp; Parcel Delivery</div>
+                <div class="text-[11px] text-neutral-400">₹12 base + ₹4/km local • ₹8/km outside</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <span class="w-8 h-8 rounded-xl bg-[#FCEE00] text-[#111111] flex items-center justify-center text-xs font-black shrink-0">03</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">Admin-Verified Partners</div>
+                <div class="text-[11px] text-neutral-400">Trusted sellers &amp; riders with ₹1 UPI check</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Role-Divided Login & Onboarding Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl shadow-xl shadow-neutral-200/70 p-5 sm:p-8 border border-neutral-200/80 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-[#111111]">Sign In or Join A2Z Bazar</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">Choose your account type to continue.</p>
+            </div>
+          </div>
+
+          <!-- Clean Role Tabs: Customer | Seller / Store | Rider / Delivery Partner -->
+          <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-neutral-100 border border-neutral-200">
+            <button type="button" id="login-role-customer" onclick="selectAuthRole('customer')"
+              class="min-h-[42px] px-2 py-2 rounded-xl text-xs font-black bg-[#111111] text-[#FCEE00] shadow-xs transition">
+              Customer
+            </button>
+            <button type="button" id="login-role-seller" onclick="selectAuthRole('seller')"
+              class="min-h-[42px] px-2 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-[#111111] transition">
+              Seller / Store
+            </button>
+            <button type="button" id="login-role-rider" onclick="selectAuthRole('rider')"
+              class="min-h-[42px] px-2 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-[#111111] transition">
+              Rider / Partner
+            </button>
+          </div>
+
+          <!-- Pending Admin Confirmation Banner -->
+          <div id="pending-status-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-2 animate-slide-up">
+            <div class="font-extrabold text-[#111111] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+              <span>Pending Admin Confirmation</span>
+            </div>
+            <p id="pending-status-text" class="text-neutral-700 leading-relaxed">
+              Your registration has been submitted and is awaiting Admin verification before full access is activated.
+            </p>
+            <button type="button" onclick="openSupportModal('Please verify my pending A2Z Bazar account.')"
+              class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#111111] text-[#FCEE00] font-bold">
+              Request Verification via Support
+            </button>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthStepOne(event)" class="space-y-4">
+            <!-- Common Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label id="lbl-auth-name" for="auth-name" class="block text-xs font-bold text-neutral-700 mb-1">Full Name</label>
+                <input id="auth-name" type="text" required autocomplete="name" placeholder="Enter your full name"
+                  class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111]" />
+              </div>
+
+              <div>
+                <label for="auth-phone" class="block text-xs font-bold text-neutral-700 mb-1">Mobile Number</label>
+                <div class="flex">
+                  <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-neutral-300 bg-neutral-50 text-neutral-700 text-xs font-bold">+91</span>
+                  <input id="auth-phone" type="tel" required autocomplete="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile"
+                    class="w-full min-h-[44px] px-3 py-2 rounded-r-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111]" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-email" class="block text-xs font-bold text-neutral-700 mb-1">Email Address</label>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111]" />
+            </div>
+
+            <!-- SELLER ONBOARDING EXTRA FIELDS -->
+            <div id="seller-onboarding-fields" class="hidden space-y-3.5 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 animate-slide-up">
+              <div class="text-xs font-black text-emerald-950 uppercase tracking-wide">Seller / Store Verification Details</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="seller-shop-name" class="block text-xs font-bold text-neutral-700 mb-1">Shop / Restaurant Name</label>
+                  <input id="seller-shop-name" type="text" placeholder="e.g., Birpara Fresh Corner"
+                    class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-neutral-300 bg-white text-sm focus:outline-none focus:border-[#111111]" />
+                </div>
+                <div>
+                  <label for="seller-shop-cat" class="block text-xs font-bold text-neutral-700 mb-1">Primary Category</label>
+                  <select id="seller-shop-cat" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-neutral-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#111111]">
+                    <option value="Fast Food & Momos">Fast Food &amp; Momos (5% fee)</option>
+                    <option value="Grocery & Ration">Grocery &amp; Ration (2% fee)</option>
+                    <option value="Fresh Veg & Fruits">Fresh Veg &amp; Fruits (2% fee)</option>
+                    <option value="Sweets & Bakery">Sweets &amp; Bakery (5% fee)</option>
+                    <option value="Cosmetics & Care">Cosmetics &amp; Care (0% intro)</option>
+                    <option value="Electronics">Electronics (0% intro)</option>
+                    <option value="Home & Kitchen">Home &amp; Kitchen (0% intro)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="seller-owner-photo" class="block text-xs font-bold text-neutral-700 mb-1">Owner Photo</label>
+                  <input id="seller-owner-photo" type="file" accept="image/*" onchange="handleFileBadge(this, 'seller-owner-badge')"
+                    class="w-full text-xs text-neutral-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#111111] file:text-[#FCEE00]" />
+                  <span id="seller-owner-badge" class="text-[11px] text-emerald-700 font-semibold mt-1 block"></span>
+                </div>
+                <div>
+                  <label for="seller-shop-photo" class="block text-xs font-bold text-neutral-700 mb-1">Shop Front Photo</label>
+                  <input id="seller-shop-photo" type="file" accept="image/*" onchange="handleFileBadge(this, 'seller-shop-badge')"
+                    class="w-full text-xs text-neutral-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#111111] file:text-[#FCEE00]" />
+                  <span id="seller-shop-badge" class="text-[11px] text-emerald-700 font-semibold mt-1 block"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIDER ONBOARDING EXTRA FIELDS -->
+            <div id="rider-onboarding-fields" class="hidden space-y-3.5 p-4 rounded-2xl bg-sky-50/70 border border-sky-200 animate-slide-up">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-sky-950 uppercase tracking-wide">Rider / Delivery Partner Verification</span>
+                <span id="rider-deposit-pill" class="px-2.5 py-1 rounded-lg bg-[#FCEE00] text-[#111111] text-[11px] font-black">
+                  Security Deposit: ₹500 (Toto)
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="rider-vehicle-type" class="block text-xs font-bold text-neutral-700 mb-1">Vehicle Type</label>
+                  <select id="rider-vehicle-type" onchange="updateRiderDepositNotice()"
+                    class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-neutral-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#111111]">
+                    <option value="Toto">Toto (₹500 Refundable Deposit)</option>
+                    <option value="Bike">Bike (₹1,000 Refundable Deposit)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="rider-vehicle-number" class="block text-xs font-bold text-neutral-700 mb-1">Vehicle Number</label>
+                  <input id="rider-vehicle-number" type="text" placeholder="e.g., WB-74-AR-4102"
+                    class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-neutral-300 bg-white text-sm uppercase font-mono focus:outline-none focus:border-[#111111]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="rider-id-doc" class="block text-xs font-bold text-neutral-700 mb-1">Aadhaar / ID Proof</label>
+                  <input id="rider-id-doc" type="file" accept="image/*,.pdf" onchange="handleFileBadge(this, 'rider-id-badge')"
+                    class="w-full text-xs text-neutral-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#111111] file:text-[#FCEE00]" />
+                  <span id="rider-id-badge" class="text-[11px] text-sky-800 font-semibold mt-1 block"></span>
+                </div>
+                <div>
+                  <label for="rider-rc-doc" class="block text-xs font-bold text-neutral-700 mb-1">Vehicle RC / Photo</label>
+                  <input id="rider-rc-doc" type="file" accept="image/*,.pdf" onchange="handleFileBadge(this, 'rider-rc-badge')"
+                    class="w-full text-xs text-neutral-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#111111] file:text-[#FCEE00]" />
+                  <span id="rider-rc-badge" class="text-[11px] text-sky-800 font-semibold mt-1 block"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PARTNER ₹1 UPI CONNECTION STEP (SHOWN FOR SELLER & RIDER ONBOARDING) -->
+            <div id="partner-upi-onboarding-box" class="hidden space-y-2.5 p-4 rounded-2xl bg-[#FFFDF0] border border-[#FCEE00] animate-slide-up">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-[#111111]">₹1 UPI Connection &amp; Verification</span>
+                <span class="text-[11px] font-bold text-neutral-600">Instant Handle Suggestions</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyOnboardingUpiApp('PhonePe', '@ybl')" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 text-[11px] font-extrabold">PhonePe (@ybl)</button>
+                <button type="button" onclick="applyOnboardingUpiApp('Google Pay', '@okaxis')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 text-[11px] font-extrabold">Google Pay (@okaxis)</button>
+                <button type="button" onclick="applyOnboardingUpiApp('Paytm', '@paytm')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-extrabold">Paytm (@paytm)</button>
+                <button type="button" onclick="applyOnboardingUpiApp('BHIM', '@upi')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">BHIM (@upi)</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="onboarding-upi-input" type="text" placeholder="yourname@ybl"
+                  class="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-neutral-300 bg-white text-sm focus:outline-none focus:border-[#111111]" />
+                <button type="button" id="onboarding-upi-btn" onclick="verifyOnboardingOneRupeeUpi()"
+                  class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#111111] text-[#FCEE00] text-xs font-extrabold whitespace-nowrap">
+                  Verify ₹1
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Digit OTP Box -->
+            <div id="otp-verification-box" class="hidden p-4 rounded-2xl bg-[#FFFDF0] border border-[#FCEE00] space-y-3 animate-slide-up">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#111111]">Enter 4-Digit OTP</span>
+                <span id="demo-otp-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-md bg-white text-neutral-700 border border-neutral-200">Code: 4829</span>
+              </div>
+              <p class="text-[11px] text-neutral-600">Sent to <strong id="otp-target-phone" class="text-[#111111]"></strong></p>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="auth-otp-input" type="text" maxlength="4" inputmode="numeric" placeholder="• • • •"
+                  class="flex-1 min-h-[46px] px-4 py-2 rounded-xl border border-neutral-300 bg-white text-center font-mono text-lg font-extrabold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111]" />
+                <button type="button" onclick="verifyOtpAndComplete()"
+                  class="min-h-[46px] px-5 py-2 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] text-xs font-extrabold transition">
+                  Verify &amp; Continue
+                </button>
+              </div>
+            </div>
+
+            <button id="auth-submit-btn" type="submit"
+              class="w-full min-h-[48px] py-3 rounded-xl bg-[#FCEE00] hover:bg-[#F5E400] text-[#111111] font-black text-sm shadow-sm border border-black/10 transition">
+              Send OTP &amp; Login
+            </button>
+          </form>
+
+          <p class="text-[11px] text-center text-neutral-400">
+            By continuing, you agree to A2Z Bazar's Terms of Service &amp; Privacy Policy.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 gap-2">
+      <span>&copy; 2026 A2Z Bazar. All rights reserved.</span>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="openSupportModal('Help inquiry on A2Z Bazar')" class="hover:text-[#111111] transition">WhatsApp Support</button>
+        <a href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer" class="hover:text-[#111111] transition">WhatsApp Channel</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN A2Z BAZAR APP (AFTER OTP LOGIN)                          -->
+  <!-- ===================================================================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col bg-[#F8F9FA] pb-20 lg:pb-0">
+    <!-- Top Live Announcement Banner -->
+    <div id="app-announcement-bar" class="bg-[#111111] text-white text-[11px] sm:text-xs py-2 px-3 sm:px-4 flex items-center justify-center gap-2">
+      <span class="px-2 py-0.5 rounded-md bg-[#FCEE00] text-[#111111] font-black text-[10px] uppercase shrink-0">A2Z Bazar</span>
+      <span id="announcement-text" class="truncate">Fresh Groceries, Fast Food, Sweets, Cosmetics &amp; Local Rides in Birpara</span>
+    </div>
+
+    <!-- Enterprise Sticky Header with Smart Typeahead Universal Search -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200 shadow-2xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Brand Logo + Name -->
+        <div class="flex items-center gap-2 sm:gap-2.5 cursor-pointer shrink-0 min-h-[44px]" onclick="switchMainTab('shopping')">
+          <div class="brand-logo-slot w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FCEE00] overflow-hidden border border-black/10 shrink-0"></div>
+          <div>
+            <span class="text-base sm:text-xl font-black tracking-tight text-[#111111] block leading-none">A2Z Bazar</span>
+            <span id="header-role-pill" class="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Customer</span>
+          </div>
+        </div>
+
+        <!-- Desktop/Tablet Universal Search Bar with Typeahead Auto-Suggestions -->
+        <div class="hidden md:flex flex-1 max-w-xl relative">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+            <input id="universal-search-input" type="search" autocomplete="off"
+              oninput="handleUniversalSearch(this.value)"
+              onfocus="showSearchSuggestions(this.value)"
+              placeholder="Type any letter (e.g., S for Sweets, Snacks, Rice, Toto, Bike)..."
+              class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-neutral-100 border border-transparent focus:bg-white focus:border-[#111111] focus:outline-none text-sm transition" />
+          </div>
+          <!-- Smart Typeahead Dropdown -->
+          <div id="desktop-search-dropdown" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden z-40"></div>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a id="header-channel-link" href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer"
+             class="hidden sm:inline-flex min-h-[42px] items-center px-3 py-2 rounded-xl bg-neutral-100 hover:bg-[#FCEE00] text-[#111111] text-xs font-extrabold transition">
+            Join Channel
+          </a>
+
+          <button type="button" onclick="openSupportModal('Hi A2Z Bazar Support, I need assistance.')"
+            class="min-h-[42px] inline-flex items-center px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            <span class="hidden lg:inline">WhatsApp Support</span>
+            <span class="lg:hidden">Support</span>
+          </button>
+
+          <button id="nav-admin-btn" type="button" onclick="switchMainTab('admin')"
+            class="hidden min-h-[42px] items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FCEE00] hover:bg-[#F5E400] text-[#111111] border border-black/15 text-xs font-black transition">
+            <span>Admin</span>
+            <span id="pending-badge-count" class="px-1.5 py-0.2 rounded-full bg-[#111111] text-[#FCEE00] text-[10px] font-black">0</span>
+          </button>
+
+          <button id="header-cart-btn" type="button" onclick="toggleCartDrawer(true)"
+            class="hidden sm:inline-flex min-h-[42px] items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111111] hover:bg-neutral-800 text-white text-xs font-bold transition">
+            <span class="text-[#FCEE00]">Cart</span>
+            <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#FCEE00] text-[#111111] text-[10px] font-black">0</span>
+          </button>
+
+          <button type="button" onclick="logoutUser()"
+            class="min-h-[42px] px-2.5 py-2 rounded-xl text-neutral-600 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Universal Search Bar with Smart Typeahead (< 768px) -->
+      <div class="md:hidden px-3 pb-2.5 relative">
+        <div class="relative">
+          <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+          <input id="mobile-universal-search-input" type="search" autocomplete="off"
+            oninput="handleUniversalSearch(this.value)"
+            onfocus="showSearchSuggestions(this.value)"
+            placeholder="Type any letter (e.g., S) to search..."
+            class="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-xl bg-neutral-100 text-sm focus:bg-white focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+        </div>
+        <div id="mobile-search-dropdown" class="hidden absolute left-3 right-3 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden z-40"></div>
+      </div>
+
+      <!-- Dual-Mode & Role-Filtered Navigation Strip -->
+      <div class="bg-neutral-50 border-t border-neutral-200/80">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button id="tab-shopping" type="button" onclick="switchMainTab('shopping')"
+            class="role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-black bg-[#111111] text-[#FCEE00] whitespace-nowrap transition">
+            Shopping &amp; Food
+          </button>
+
+          <button id="tab-rides" type="button" onclick="switchMainTab('rides')"
+            class="role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition">
+            Ride &amp; Delivery
+          </button>
+
+          <button id="tab-orders" type="button" onclick="switchMainTab('orders')"
+            class="role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition">
+            My Orders &amp; OTP (<span id="orders-count-badge">1</span>)
+          </button>
+
+          <button id="tab-seller" type="button" onclick="switchMainTab('seller')"
+            class="hidden role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition">
+            Seller Store &amp; Orders
+          </button>
+
+          <button id="tab-rider" type="button" onclick="switchMainTab('rider')"
+            class="hidden role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition">
+            Rider Tasks &amp; Earnings
+          </button>
+
+          <button id="tab-upi" type="button" onclick="switchMainTab('upi')"
+            class="role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition">
+            ₹1 UPI Connect
+          </button>
+
+          <button id="tab-admin" type="button" onclick="switchMainTab('admin')"
+            class="hidden role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-black bg-[#FCEE00] text-[#111111] whitespace-nowrap transition">
+            Admin Control Center
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =============================================================== -->
+    <!-- MODE 1: SHOPPING & FOOD STOREFRONT (AUTO-FIT RESPONSIVE GRID)   -->
+    <!-- =============================================================== -->
+    <main id="view-shopping" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+      <!-- Split Hero: Shopping & Food Highlights + Local Delivery Rules -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-[#FCEE00] via-[#FFF455] to-[#FFFDF0] p-5 sm:p-7 lg:p-8 border border-[#F5E400] flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FCEE00] text-[11px] font-black uppercase">
+              Shopping &amp; Food Mode
+            </span>
+            <h1 id="hero-headline" class="fluid-hero-title font-black tracking-tight text-[#111111]">
+              Fast Food, Groceries, Fresh Veg, Sweets, Cosmetics &amp; Daily Needs
+            </h1>
+            <p class="text-xs sm:text-sm text-neutral-800 font-medium max-w-2xl">
+              Genuine seller prices with sweet pastel categories. Minimum order <strong id="hero-min-order" class="font-black">₹50</strong> • Free local delivery on <strong id="hero-free-above" class="font-black">₹100+</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="switchMainTab('rides')"
+              class="min-h-[42px] px-4 py-2 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] text-xs font-black transition">
+              Switch to Ride &amp; Delivery →
+            </button>
+            <a id="hero-channel-link" href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer"
+              class="min-h-[42px] inline-flex items-center px-4 py-2 rounded-xl bg-white hover:bg-neutral-50 text-[#111111] border border-black/15 text-xs font-extrabold transition">
+              Join WhatsApp Channel
+            </a>
+          </div>
+        </div>
+
+        <!-- Transparent Pricing & Delivery Rules Card -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-neutral-200 flex flex-col justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase text-neutral-400">Birpara Order &amp; Ride Rules</span>
+            <h2 class="text-base sm:text-lg font-black text-[#111111] mt-1">Clear Local Pricing</h2>
+            <ul id="fee-rules-list" class="mt-3 space-y-1.5 text-xs text-neutral-700 font-medium"></ul>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-neutral-100">
+            <span id="upi-status-pill" class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">₹1 UPI: Not Linked</span>
+            <button type="button" onclick="switchMainTab('upi')" class="text-xs font-extrabold text-[#111111] underline">Connect UPI</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sweet Pastel Category Filter Strip -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="fluid-section-title font-extrabold text-[#111111]">Shop by Category</h2>
+          <span id="product-count-label" class="text-xs font-semibold text-neutral-500">Showing items</span>
+        </div>
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"></div>
+      </section>
+
+      <!-- Responsive Product Grid: 2 Col (Mobile) | 3-4 Col (Tablet) | 5 Col (Laptop) -->
+      <section>
+        <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 lg:gap-5"></div>
+      </section>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- MODE 2: RIDE & DELIVERY SIDE (₹12 BASE + ₹4/KM | ₹8/KM OUTSIDE) -->
+    <!-- =============================================================== -->
+    <main id="view-rides" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-neutral-200 p-5 sm:p-7 space-y-5 shadow-2xs">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#FCEE00] text-[#111111] text-[11px] font-black uppercase">Ride &amp; Delivery Mode</span>
+            <h1 class="text-xl sm:text-2xl font-black text-[#111111] mt-2">Book Toto, Bike Taxi or Parcel Drop</h1>
+            <p class="text-xs sm:text-sm text-neutral-500">
+              Inside Birpara: <strong class="text-[#111111]">₹12 base + ₹4/km</strong> • Outside Birpara: <strong class="text-[#111111]">₹8/km</strong>. Verified with 4-digit Delivery OTP.
+            </p>
+          </div>
+
+          <form onsubmit="bookRideOrParcel(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="ride-service-select" class="block text-xs font-bold text-neutral-700 mb-1">Service Type</label>
+                <select id="ride-service-select" onchange="updateRideEstimate()"
+                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm font-semibold focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none">
+                  <option value="Shared Toto" data-mult="1">Shared Toto</option>
+                  <option value="Private Toto" data-mult="1.5">Private Toto</option>
+                  <option value="Bike Taxi" data-mult="1">Bike Taxi</option>
+                  <option value="Quick Parcel Delivery" data-mult="1">Quick Parcel Delivery</option>
+                </select>
+              </div>
+              <div>
+                <label for="ride-zone-select" class="block text-xs font-bold text-neutral-700 mb-1">Trip Zone</label>
+                <select id="ride-zone-select" onchange="updateRideEstimate()"
+                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm font-semibold focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none">
+                  <option value="inside">Inside Birpara (₹12 base + ₹4/km)</option>
+                  <option value="outside">Outside Birpara (₹8/km)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="ride-pickup-input" class="block text-xs font-bold text-neutral-700 mb-1">Pickup Point</label>
+                <input id="ride-pickup-input" type="text" required placeholder="e.g., Birpara Chowpathy"
+                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+              </div>
+              <div>
+                <label for="ride-drop-input" class="block text-xs font-bold text-neutral-700 mb-1">Drop Point</label>
+                <input id="ride-drop-input" type="text" required placeholder="e.g., Dalgaon / Station Road"
+                  class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="ride-distance-input" class="text-xs font-bold text-neutral-700">Estimated Distance (km)</label>
+                <span id="ride-km-label" class="text-xs font-black text-[#111111]">3 km</span>
+              </div>
+              <input id="ride-distance-range" type="range" min="1" max="50" value="3" oninput="syncRideDistance(this.value)"
+                class="w-full accent-[#111111] mb-2" />
+              <input id="ride-distance-input" type="number" min="1" max="150" value="3" oninput="syncRideDistance(this.value)"
+                class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FFFDF0] border border-[#FCEE00] flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-neutral-600 block">Estimated Fare</span>
+                <span id="ride-fare-preview" class="text-xl font-black text-[#111111]">₹20</span>
+              </div>
+              <span id="ride-formula-note" class="text-[11px] font-bold text-neutral-600 text-right">₹12 base + 2 extra km × ₹4</span>
+            </div>
+
+            <button type="submit"
+              class="w-full min-h-[48px] py-3 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] font-extrabold text-sm transition">
+              Confirm Ride / Delivery
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <h2 class="text-base font-black text-[#111111]">Transport &amp; Parcel Services</h2>
+          <div id="ride-options-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- CUSTOMER VIEW: MY ORDERS, ASSIGNED RIDER & DELIVERY OTP         -->
+    <!-- =============================================================== -->
+    <main id="view-orders" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-5">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black text-[#111111]">My Orders, Live Tracking &amp; Delivery OTP</h1>
+        <p class="text-xs sm:text-sm text-neutral-500">View your assigned rider details and share your 4-digit Delivery OTP only upon handover.</p>
+      </div>
+      <div id="orders-list" class="space-y-4"></div>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- SELLER VIEW: STORE ORDERS, INCOMING RIDER & SMART ITEM CREATOR  -->
+    <!-- =============================================================== -->
+    <main id="view-seller" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <div class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-7 space-y-5">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#FCEE00] text-[#111111] text-[11px] font-black uppercase">Seller Store Workspace</span>
+          <h1 class="text-xl sm:text-2xl font-black text-[#111111] mt-1.5">Add Products with Smart Suggestions &amp; Photo Splitter</h1>
+          <p class="text-xs sm:text-sm text-neutral-500">Type an item name for instant Birpara catalog suggestions, or upload a multi-item photo to split &amp; preview items.</p>
+        </div>
+
+        <form onsubmit="sellerAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 relative">
+          <div class="relative">
+            <input id="seller-item-name" type="text" required autocomplete="off"
+              oninput="showSellerItemSuggestions(this.value)"
+              placeholder="Item name (type for suggestions)..."
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+            <div id="seller-suggestions-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-xl border border-neutral-200 overflow-hidden z-30"></div>
+          </div>
+
+          <select id="seller-item-cat" class="min-h-[46px] px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-semibold focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none">
+            <option value="Fast Food & Momos">Fast Food &amp; Momos</option>
+            <option value="Grocery & Ration">Grocery &amp; Ration</option>
+            <option value="Fresh Veg & Fruits">Fresh Veg &amp; Fruits</option>
+            <option value="Sweets & Bakery">Sweets &amp; Bakery</option>
+            <option value="Cosmetics & Care">Cosmetics &amp; Care</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Home & Kitchen">Home &amp; Kitchen</option>
+          </select>
+
+          <input id="seller-item-price" type="number" min="1" required placeholder="Your price (₹)"
+            class="min-h-[46px] px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+
+          <button type="submit" class="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] text-xs font-black transition">
+            + Publish Item
+          </button>
+        </form>
+
+        <!-- Multi-Item Photo Batch Splitter Preview -->
+        <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-black text-[#111111]">Multi-Item Photo Splitter (Preview &amp; Confirm)</div>
+            <p class="text-[11px] text-neutral-500 mt-0.5">Select a group photo of 4–6 items to auto-detect and draft separate listings.</p>
+          </div>
+          <label class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-xl bg-[#FCEE00] hover:bg-[#F5E400] text-[#111111] text-xs font-extrabold cursor-pointer shrink-0">
+            <span>Upload Group Photo</span>
+            <input type="file" accept="image/*" class="hidden" onchange="simulateMultiItemPhotoSplit(this)" />
+          </label>
+        </div>
+        <div id="multi-item-split-preview" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Incoming Rider Dispatch Card (No Pickup OTP hurdle at shop counter) -->
+      <div class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-7 space-y-4">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">Incoming Rider for Order Pickup</h2>
+        <div id="seller-incoming-rider" class="p-4 rounded-2xl bg-[#FFFDF0] border border-[#FCEE00] flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+      </div>
+
+      <!-- Seller's Store Catalog -->
+      <div class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-7 space-y-3">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">Your Store Items</h2>
+        <div id="seller-items-list" class="divide-y divide-neutral-100"></div>
+      </div>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- RIDER VIEW: ASSIGNED TASKS, EARNINGS & CUSTOMER DELIVERY OTP    -->
+    <!-- =============================================================== -->
+    <main id="view-rider" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <div class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#111111] text-[#FCEE00] text-[11px] font-black uppercase">Rider Workspace</span>
+            <h1 class="text-xl sm:text-2xl font-black text-[#111111] mt-1.5">Active Pickup/Drop Tasks &amp; Net Earnings</h1>
+            <p class="text-xs sm:text-sm text-neutral-500">Pick up smoothly at the store without an extra shop OTP, then verify the customer's 4-digit Delivery OTP upon handover.</p>
+          </div>
+          <!-- Concise Task Quick-Filter Suggestions for Rider -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="filterRiderTasks('all')" class="px-3 py-1.5 rounded-xl bg-[#111111] text-[#FCEE00] text-xs font-extrabold">All Tasks</button>
+            <button type="button" onclick="filterRiderTasks('active')" class="px-3 py-1.5 rounded-xl bg-neutral-100 text-neutral-700 text-xs font-bold">Active OTP Pending</button>
+          </div>
+        </div>
+        <div id="rider-tasks-list" class="space-y-4"></div>
+      </div>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- ₹1 UPI CONNECTION & INSTANT APP SUGGESTIONS VIEW                -->
+    <!-- =============================================================== -->
+    <main id="view-upi" class="hidden flex-1 max-w-xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+      <div class="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-2xs space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#FCEE00] text-[#111111] text-[11px] font-black uppercase">UPI Connection</span>
+            <h1 class="text-xl sm:text-2xl font-black text-[#111111] mt-2">Connect UPI with ₹1 Check</h1>
+          </div>
+          <span id="upi-badge-state" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Pending</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+          Choose your preferred UPI app or handle suffix below and complete a ₹1 verification check to link your UPI ID.
+        </p>
+
+        <!-- Quick UPI App & Handle Suggestions -->
+        <div class="space-y-2">
+          <span class="block text-[11px] font-extrabold text-neutral-500 uppercase">Suggested UPI Apps &amp; Handles</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="applyMainUpiSuggestion('PhonePe', '@ybl')" class="min-h-[42px] px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-extrabold transition">PhonePe</button>
+            <button type="button" onclick="applyMainUpiSuggestion('Google Pay', '@okaxis')" class="min-h-[42px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-extrabold transition">Google Pay</button>
+            <button type="button" onclick="applyMainUpiSuggestion('Paytm', '@paytm')" class="min-h-[42px] px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition">Paytm</button>
+            <button type="button" onclick="applyMainUpiSuggestion('BHIM', '@upi')" class="min-h-[42px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold transition">BHIM UPI</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="appendUpiSuffix('@ybl')" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#FCEE00] text-xs font-bold">@ybl</button>
+            <button type="button" onclick="appendUpiSuffix('@okaxis')" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#FCEE00] text-xs font-bold">@okaxis</button>
+            <button type="button" onclick="appendUpiSuffix('@okicici')" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#FCEE00] text-xs font-bold">@okicici</button>
+            <button type="button" onclick="appendUpiSuffix('@paytm')" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#FCEE00] text-xs font-bold">@paytm</button>
+          </div>
+        </div>
+
+        <form onsubmit="completeOneRupeeUpiCheck(event)" class="space-y-4">
+          <div>
+            <label for="upi-id-input" class="block text-xs font-bold text-neutral-700 mb-1">UPI ID</label>
+            <input id="upi-id-input" type="text" required placeholder="yourname@ybl"
+              class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:ring-2 focus:ring-[#FCEE00] focus:border-[#111111] focus:outline-none" />
+          </div>
+
+          <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-700">Verification Check Amount</span>
+            <span class="text-base font-black text-[#111111]">₹1.00</span>
+          </div>
+
+          <button type="submit"
+            class="w-full min-h-[48px] py-3 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] font-extrabold text-sm transition">
+            Verify &amp; Connect UPI (₹1)
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- SUPER ADMIN CONTROL CENTER (KUNAL PASWAN ONLY)                  -->
+    <!-- =============================================================== -->
+    <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <div class="bg-[#111111] text-white rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#FCEE00] text-[#111111] text-[11px] font-black uppercase">Super Admin</span>
+          <h1 class="text-xl sm:text-2xl font-black mt-2">A2Z Bazar Admin Control Center</h1>
+          <p class="text-xs sm:text-sm text-neutral-300 mt-0.5">Approve Seller &amp; Rider applications, manage permissions, tune fees/commissions, and view masked settlement details.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="simulateJoinRequest()"
+            class="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+            + Simulate Join Request
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+          <div class="text-[11px] font-bold text-neutral-400 uppercase">Pending Approvals</div>
+          <div id="kpi-pending" class="text-2xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+          <div class="text-[11px] font-bold text-neutral-400 uppercase">Approved Members</div>
+          <div id="kpi-users" class="text-2xl font-black text-[#111111] mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+          <div class="text-[11px] font-bold text-neutral-400 uppercase">Catalog Items</div>
+          <div id="kpi-products" class="text-2xl font-black text-[#111111] mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+          <div class="text-[11px] font-bold text-neutral-400 uppercase">Support Logs</div>
+          <div id="kpi-support" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- 1. Pending Seller & Rider Approvals -->
+      <section class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-4">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">Pending Join &amp; Partner Verification Requests</h2>
+        <div id="admin-pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 2. Members & Granular Access Control -->
+      <section class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-4">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">Active Members &amp; Role Access</h2>
+        <div id="admin-users-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 3. Flexible Commissions, Birpara Order/Ride Rules & Links -->
+      <section class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-4">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">Order Rules, Ride Fares, Commissions &amp; Links</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="cfg-min-order" class="block text-xs font-bold text-neutral-700 mb-1">Minimum Order (₹)</label>
+            <input id="cfg-min-order" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-small-fee" class="block text-xs font-bold text-neutral-700 mb-1">Small-Order Fee (₹50–₹99)</label>
+            <input id="cfg-small-fee" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-free-above" class="block text-xs font-bold text-neutral-700 mb-1">Free Delivery Above (₹)</label>
+            <input id="cfg-free-above" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-rider-comm" class="block text-xs font-bold text-neutral-700 mb-1">Rider Commission (%)</label>
+            <input id="cfg-rider-comm" type="number" min="0" max="50" step="0.5" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-food-comm" class="block text-xs font-bold text-neutral-700 mb-1">Food Seller Commission (%)</label>
+            <input id="cfg-food-comm" type="number" min="0" max="50" step="0.5" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-cosmetic-comm" class="block text-xs font-bold text-neutral-700 mb-1">Cosmetics/Retail (%)</label>
+            <input id="cfg-cosmetic-comm" type="number" min="0" max="50" step="0.5" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-ride-base" class="block text-xs font-bold text-neutral-700 mb-1">Birpara Ride Base (₹)</label>
+            <input id="cfg-ride-base" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-ride-perkm" class="block text-xs font-bold text-neutral-700 mb-1">Birpara Extra Per Km (₹)</label>
+            <input id="cfg-ride-perkm" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="cfg-ride-outside" class="block text-xs font-bold text-neutral-700 mb-1">Outside Birpara Per Km (₹)</label>
+            <input id="cfg-ride-outside" type="number" min="0" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cfg-channel-url" class="block text-xs font-bold text-neutral-700 mb-1">WhatsApp Channel URL</label>
+            <input id="cfg-channel-url" type="url" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm" />
+          </div>
+          <div>
+            <label for="cfg-support-phone" class="block text-xs font-bold text-neutral-700 mb-1">Support Route Override</label>
+            <input id="cfg-support-phone" type="tel" placeholder="Hidden background route" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-300 text-sm" />
+          </div>
+        </div>
+        <button type="button" onclick="saveAdminSettings()"
+          class="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] text-xs font-extrabold transition">
+          Save Admin Settings
+        </button>
+      </section>
+
+      <!-- 4. Confidential Payout Settlement Summary (Visible ONLY in verified Admin Panel) -->
+      <section class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-black text-[#111111]">Admin Settlement Account (Masked)</h2>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Major Account Active</span>
+        </div>
+        <div id="admin-settlement-box" class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+      </section>
+
+      <!-- 5. Support Activity Log -->
+      <section class="bg-white rounded-3xl border border-neutral-200 p-5 sm:p-6 space-y-3">
+        <h2 class="text-base sm:text-lg font-black text-[#111111]">WhatsApp Support Log</h2>
+        <div id="admin-support-list" class="space-y-2"></div>
+      </section>
+    </main>
+
+    <!-- Professional Footer -->
+    <footer class="bg-white border-t border-neutral-200 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="brand-logo-slot w-8 h-8 rounded-xl bg-[#FCEE00] overflow-hidden border border-black/10"></div>
+          <div>
+            <span class="text-sm font-black text-[#111111] block leading-none">A2Z Bazar</span>
+            <span class="text-[11px] text-neutral-500">Local Marketplace, Food &amp; Rides</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold">
+          <button type="button" onclick="openSupportModal('Hello A2Z Bazar Support!')" class="text-neutral-700 hover:text-[#111111]">WhatsApp Support</button>
+          <a id="footer-channel-link" href="https://whatsapp.com/channel/0029Vb9d2304o7qMf8I0Xs00" target="_blank" rel="noopener noreferrer" class="text-[#111111] underline">Join WhatsApp Channel</a>
+          <span class="text-neutral-400">Terms &amp; Privacy</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Fixed Mobile Bottom Navigation Bar (< 1024px) -->
+    <nav aria-label="Mobile Bottom Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-200 pb-safe">
+      <div class="grid grid-cols-4 items-center max-w-xl mx-auto px-1 pt-1">
+        <button type="button" onclick="switchMainTab('shopping')" class="min-h-[48px] flex flex-col items-center justify-center text-[10px] font-black text-[#111111]">
+          <span>🛍️</span>
+          <span>Shop &amp; Food</span>
+        </button>
+        <button type="button" onclick="switchMainTab('rides')" class="min-h-[48px] flex flex-col items-center justify-center text-[10px] font-bold text-neutral-600">
+          <span>🛺</span>
+          <span>Rides</span>
+        </button>
+        <button type="button" onclick="toggleCartDrawer(true)" class="min-h-[48px] flex flex-col items-center justify-center text-[10px] font-bold text-neutral-600">
+          <span>🛒 Cart (<span id="mobile-cart-count">0</span>)</span>
+        </button>
+        <button type="button" onclick="switchMainTab('orders')" class="min-h-[48px] flex flex-col items-center justify-center text-[10px] font-bold text-neutral-600">
+          <span>📦 Orders</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Responsive Slide-Over / Bottom-Sheet Cart Drawer -->
+  <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs"></div>
+  <aside id="cart-drawer" class="fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 z-50 w-full sm:max-w-md max-h-[88vh] sm:max-h-full bg-white rounded-t-3xl sm:rounded-none shadow-2xl transform translate-y-full sm:translate-y-0 sm:translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 sm:p-5 bg-[#FCEE00] text-[#111111] flex items-center justify-between rounded-t-3xl sm:rounded-none">
+      <div>
+        <h3 class="text-base font-black">Your Cart</h3>
+        <p id="drawer-cart-count" class="text-xs font-bold opacity-80">0 items</p>
+      </div>
+      <button type="button" onclick="toggleCartDrawer(false)" class="min-w-[40px] min-h-[40px] rounded-xl hover:bg-black/10 font-black">✕</button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
+
+    <div class="p-4 sm:p-5 border-t border-neutral-200 bg-neutral-50 space-y-2.5 pb-safe">
+      <div class="flex items-center justify-between text-xs text-neutral-600">
+        <span>Items Subtotal</span>
+        <span id="cart-subtotal" class="font-bold text-[#111111]">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-xs text-neutral-600">
+        <span>Delivery Fee (<span id="cart-fee-hint">Free ₹100+</span>)</span>
+        <span id="cart-delivery-fee" class="font-bold text-[#111111]">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-black text-[#111111] pt-2 border-t border-neutral-200">
+        <span>Total Payable</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <button type="button" onclick="checkoutCart()"
+        class="w-full min-h-[48px] py-3 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#FCEE00] font-extrabold text-sm transition">
+        Place Order
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    // Confidential background vault for Super Admin identity, support routing & masked bank settlement
+    const _0xAdminVault = (() => {
+      const _n = atob('S3VuYWwgUGFzd2Fu');
+      const _p = atob('ODAxNjIzNTU2Ng==');
+      const _e = atob('a3VuYWxwYXN3YW4zMzNAZ21haWwuY29t');
+      const _ch = atob('aHR0cHM6Ly93aGF0c2FwcC5jb20vY2hhbm5lbC8wMDI5VmI5ZDIzMDRvN3FNZjhJMFhzMDA=');
+      const _bk = atob('QmFuayBvZiBJbmRpYSAoRXRoZWxiYXJpKQ==');
+      const _ac = atob('NDMwMTEwMTEwMDEzNjI3NQ==');
+      const _ifsc = atob('QktJRDAwMDQzMDE=');
+      return {
+        verifySuperAdmin(name, phone, email) {
+          const cleanName = (name || '').trim().toLowerCase();
+          const cleanPhone = (phone || '').replace(/\D/g, '');
+          const cleanEmail = (email || '').trim().toLowerCase();
+          return cleanName === _n.toLowerCase() && cleanPhone === _p && (!cleanEmail || cleanEmail === _e);
+        },
+        getSupportRoute(overridePhone) {
+          const cleaned = (overridePhone || '').replace(/\D/g, '');
+          return cleaned || _p;
+        },
+        getDefaultChannel() {
+          return _ch;
+        },
+        getMaskedSettlement() {
+          return {
+            bank: _bk,
+            holder: _n.toUpperCase(),
+            maskedAccount: '•••• •••• ' + _ac.slice(-4),
+            ifsc: _ifsc
+          };
+        }
+      };
+    })();
+
+    // Sweet pastel category accents (no fake inflated discounts)
+    const CATEGORY_PALETTE = {
+      'All': {
+        pillActive: 'bg-[#111111] text-[#FCEE00] border-[#111111]',
+        pillIdle: 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50',
+        cardBg: 'bg-neutral-100',
+        tagBg: 'bg-[#FCEE00] text-[#111111]',
+        icon: '✨'
+      },
+      'Fast Food & Momos': {
+        pillActive: 'bg-amber-500 text-white border-amber-500',
+        pillIdle: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100',
+        cardBg: 'bg-amber-50',
+        tagBg: 'bg-amber-100 text-amber-900',
+        icon: '🥟'
+      },
+      'Grocery & Ration': {
+        pillActive: 'bg-emerald-600 text-white border-emerald-600',
+        pillIdle: 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100',
+        cardBg: 'bg-emerald-50',
+        tagBg: 'bg-emerald-100 text-emerald-900',
+        icon: '🧺'
+      },
+      'Fresh Veg & Fruits': {
+        pillActive: 'bg-lime-600 text-white border-lime-600',
+        pillIdle: 'bg-lime-50 text-lime-900 border-lime-200 hover:bg-lime-100',
+        cardBg: 'bg-lime-50',
+        tagBg: 'bg-lime-100 text-lime-900',
+        icon: '🥬'
+      },
+      'Sweets & Bakery': {
+        pillActive: 'bg-orange-500 text-white border-orange-500',
+        pillIdle: 'bg-orange-50 text-orange-900 border-orange-200 hover:bg-orange-100',
+        cardBg: 'bg-orange-50',
+        tagBg: 'bg-orange-100 text-orange-900',
+        icon: '🍬'
+      },
+      'Cosmetics & Care': {
+        pillActive: 'bg-pink-500 text-white border-pink-500',
+        pillIdle: 'bg-pink-50 text-pink-900 border-pink-200 hover:bg-pink-100',
+        cardBg: 'bg-pink-50',
+        tagBg: 'bg-pink-100 text-pink-900',
+        icon: '💄'
+      },
+      'Electronics': {
+        pillActive: 'bg-sky-600 text-white border-sky-600',
+        pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100',
+        cardBg: 'bg-sky-50',
+        tagBg: 'bg-sky-100 text-sky-900',
+        icon: '🎧'
+      },
+      'Home & Kitchen': {
+        pillActive: 'bg-violet-600 text-white border-violet-600',
+        pillIdle: 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100',
+        cardBg: 'bg-violet-50',
+        tagBg: 'bg-violet-100 text-violet-900',
+        icon: '🍳'
+      }
+    };
+
+    // Smart catalog suggestions for Seller item creation
+    const SELLER_CATALOG_SUGGESTIONS = [
+      { name: 'Steamed Chicken Momos (8 pcs)', category: 'Fast Food & Momos', price: 70 },
+      { name: 'Veg Chowmein Full Plate', category: 'Fast Food & Momos', price: 60 },
+      { name: 'Egg Roll Double', category: 'Fast Food & Momos', price: 55 },
+      { name: 'Samosa & Jalebi Combo (4 pcs)', category: 'Sweets & Bakery', price: 50 },
+      { name: 'Special Rasgulla Box (500g)', category: 'Sweets & Bakery', price: 140 },
+      { name: 'Miniket Rice Pack (5 kg)', category: 'Grocery & Ration', price: 290 },
+      { name: 'Mustard Oil Bottle (1 L)', category: 'Grocery & Ration', price: 145 },
+      { name: 'Sugar / Chini Pack (1 kg)', category: 'Grocery & Ration', price: 48 },
+      { name: 'Fresh Seasonal Vegetables Basket', category: 'Fresh Veg & Fruits', price: 85 },
+      { name: 'Herbal Face Wash & Lip Balm', category: 'Cosmetics & Care', price: 160 },
+      { name: 'Sunscreen SPF 50 Lotion', category: 'Cosmetics & Care', price: 220 },
+      { name: 'Fast Charging Type-C Cable', category: 'Electronics', price: 150 },
+      { name: 'Stainless Steel Tiffin Box', category: 'Home & Kitchen', price: 240 }
+    ];
+
+    const STORAGE_KEY = 'a2z_bazar_birpara_v2';
+
+    const DEFAULT_STATE = {
+      selectedAuthRole: 'customer',
+      onboardingUpiVerified: false,
+      onboardingUpiId: '',
+      generatedOtp: '4829',
+      pendingAuth: null,
+      currentUser: null,
+      selectedCategory: 'All',
+      searchQuery: '',
+      riderTaskFilter: 'all',
+      cart: [],
+      upi: {
+        connected: false,
+        upiId: '',
+        verifiedAt: null
+      },
+      settings: {
+        announcement: 'A2Z Bazar — Shopping, Food & Local Rides • Min Order ₹50 • Free Delivery ₹100+',
+        headline: 'Fast Food, Groceries, Fresh Veg, Sweets, Cosmetics & Daily Needs',
+        minOrderAmount: 50,
+        smallOrderFee: 15,
+        freeDeliveryAbove: 100,
+        foodCommissionPct: 5,
+        riderCommissionPct: 2,
+        cosmeticCommissionPct: 0,
+        rideBaseFare: 12,
+        ridePerKmInside: 4,
+        ridePerKmOutside: 8,
+        supportPhone: '',
+        channelUrl: _0xAdminVault.getDefaultChannel()
+      },
+      incomingRider: {
+        name: 'Deepak Roy',
+        phone: '+91 9832011223',
+        vehicle: 'WB-74-AR-4102 (Bike)',
+        eta: '5 mins away',
+        status: 'Heading to Pickup',
+        avatar: '🛵'
+      },
+      pendingRequests: [
+        {
+          id: 'req-1',
+          name: 'Suman Ghosh',
+          phone: '9800112233',
+          email: 'suman.food@example.com',
+          role: 'seller',
+          shopName: 'Birpara Momo & Roll Hub',
+          category: 'Fast Food & Momos',
+          ownerPhoto: 'owner_suman.jpg',
+          shopPhoto: 'shop_front.jpg',
+          upiId: 'suman.food@ybl',
+          upiVerified: true,
+          note: 'Owner & shop photos + ₹1 UPI verified'
+        },
+        {
+          id: 'req-2',
+          name: 'Bikash Oraon',
+          phone: '9733112244',
+          email: 'bikash.rider@example.com',
+          role: 'rider',
+          vehicleType: 'Toto',
+          vehicleNumber: 'WB-74-E-8821',
+          depositRequired: 500,
+          idDoc: 'aadhaar_bikash.jpg',
+          rcDoc: 'toto_rc.jpg',
+          upiId: 'bikash.toto@okaxis',
+          upiVerified: true,
+          note: 'Toto • ₹500 deposit • ID, RC & ₹1 UPI verified'
+        }
+      ],
+      users: [
+        {
+          id: 'u-1',
+          name: 'Ananya Sen',
+          phone: '9876501234',
+          email: 'ananya@example.com',
+          role: 'customer',
+          permissions: { shopping: true, rides: true, seller: false, rider: false }
+        },
+        {
+          id: 'u-2',
+          name: 'Ramesh Kitchen',
+          phone: '9832009988',
+          email: 'ramesh@example.com',
+          role: 'seller',
+          permissions: { shopping: true, rides: true, seller: true, rider: false }
+        },
+        {
+          id: 'u-3',
+          name: 'Deepak Roy',
+          phone: '9832011223',
+          email: 'deepak@example.com',
+          role: 'rider',
+          permissions: { shopping: true, rides: true, seller: false, rider: true }
+        }
+      ],
+      products: [
+        { id: 'item-1', name: 'Steamed Chicken Momos (8 pcs)', category: 'Fast Food & Momos', price: 70, rating: '4.8', eta: '25 mins', emoji: '🥟' },
+        { id: 'item-2', name: 'Special Rasgulla & Sandesh Box', category: 'Sweets & Bakery', price: 120, rating: '4.9', eta: '30 mins', emoji: '🍬' },
+        { id: 'item-3', name: 'Miniket Rice Pack (5 kg)', category: 'Grocery & Ration', price: 290, rating: '4.7', eta: '35 mins', emoji: '🌾' },
+        { id: 'item-4', name: 'Fresh Seasonal Vegetables Basket', category: 'Fresh Veg & Fruits', price: 85, rating: '4.6', eta: '30 mins', emoji: '🥬' },
+        { id: 'item-5', name: 'Herbal Lip & Skin Care Kit', category: 'Cosmetics & Care', price: 180, rating: '4.7', eta: '40 mins', emoji: '💄' },
+        { id: 'item-6', name: 'Veg Chowmein & Chilli Paneer Combo', category: 'Fast Food & Momos', price: 110, rating: '4.8', eta: '25 mins', emoji: '🍜' },
+        { id: 'item-7', name: 'Wireless Earbuds Pro', category: 'Electronics', price: 799, rating: '4.5', eta: '45 mins', emoji: '🎧' },
+        { id: 'item-8', name: 'Stainless Steel Lunch Box', category: 'Home & Kitchen', price: 240, rating: '4.6', eta: '40 mins', emoji: '🍱' }
+      ],
+      orders: [
+        {
+          id: 'A2Z-2041',
+          type: 'Delivery',
+          summary: 'Special Rasgulla & Sandesh Box, Steamed Chicken Momos (8 pcs)',
+          grossAmount: 190,
+          status: 'Out for Delivery',
+          riderName: 'Deepak Roy',
+          riderVehicle: 'WB-74-AR-4102 (Bike)',
+          deliveryOtp: '6418',
+          otpVerified: false,
+          date: 'Today'
+        }
+      ],
+      supportLogs: [
+        {
+          id: 'sup-init',
+          sender: 'System',
+          message: 'WhatsApp Support & Channel routing ready.',
+          time: 'Active'
+        }
+      ]
+    };
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredCloneSafe(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredCloneSafe(DEFAULT_STATE),
+          ...parsed,
+          upi: { ...DEFAULT_STATE.upi, ...(parsed.upi || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          incomingRider: { ...DEFAULT_STATE.incomingRider, ...(parsed.incomingRider || {}) },
+          pendingRequests: Array.isArray(parsed.pendingRequests) ? parsed.pendingRequests : [...DEFAULT_STATE.pendingRequests],
+          users: Array.isArray(parsed.users) ? parsed.users : [...DEFAULT_STATE.users],
+          products: Array.isArray(parsed.products) ? parsed.products : [...DEFAULT_STATE.products],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [...DEFAULT_STATE.orders],
+          supportLogs: Array.isArray(parsed.supportLogs) ? parsed.supportLogs : [...DEFAULT_STATE.supportLogs]
+        };
+      } catch (err) {
+        return structuredCloneSafe(DEFAULT_STATE);
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        const persistable = {
+          settings: appState.settings,
+          upi: appState.upi,
+          incomingRider: appState.incomingRider,
+          pendingRequests: appState.pendingRequests,
+          users: appState.users,
+          products: appState.products,
+          orders: appState.orders,
+          supportLogs: appState.supportLogs
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+      } catch (err) {
+        // Ignore storage errors safely
+      }
+    }
+
+    let appState = loadPersistedState();
+
+    // Hydrate exact yellow/black calligraphic 'A' SVG logo into all slots
+    function hydrateLogoSlots() {
+      const tpl = document.getElementById('a2z-logo-template');
+      if (!tpl) return;
+      document.querySelectorAll('.brand-logo-slot').forEach(slot => {
+        slot.innerHTML = '';
+        slot.appendChild(tpl.content.cloneNode(true));
+      });
+    }
+
+    // Toast & Confirmation Modals
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const borderMap = {
+        success: 'border-[#FCEE00]',
+        warning: 'border-amber-400',
+        error: 'border-rose-500',
+        info: 'border-neutral-400'
+      };
+      el.className = `pointer-events-auto bg-[#111111] text-white p-3.5 rounded-2xl shadow-xl border-l-4 ${borderMap[type] || borderMap.info} animate-slide-up flex items-start justify-between gap-2`;
+      el.innerHTML = `
+        <div>
+          <div class="text-xs font-black text-[#FCEE00]">${title}</div>
+          <div class="text-xs text-neutral-200 mt-0.5">${message}</div>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-xs text-neutral-400 hover:text-white font-bold">✕</button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4000);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('confirm-ok-btn').onclick = () => { cleanup(); onConfirm(); };
+      document.getElementById('confirm-cancel-btn').onclick = cleanup;
+    }
+
+    // Silent WhatsApp Support & Channel Routing
+    function openSupportModal(prefill = '') {
+      document.getElementById('support-message-input').value = prefill;
+      document.getElementById('modal-channel-link').href = appState.settings.channelUrl;
+      const modal = document.getElementById('support-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSupportModal() {
+      const modal = document.getElementById('support-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitSupportRequest(e) {
+      e.preventDefault();
+      const msg = document.getElementById('support-message-input').value.trim() || 'Hello A2Z Bazar Support!';
+      const phone = _0xAdminVault.getSupportRoute(appState.settings.supportPhone);
+      const sender = appState.currentUser ? `${appState.currentUser.name} (${appState.currentUser.role})` : 'Sign-In User';
+      appState.supportLogs.unshift({
+        id: 'sup-' + Date.now(),
+        sender,
+        message: msg,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      savePersistedState();
+      renderAdminDashboard();
+      closeSupportModal();
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      showToast('Support Opened', 'Redirecting to WhatsApp Support.', 'success');
+    }
+
+    // =====================================================================
+    // ROLE-DIVIDED LOGIN & PARTNER ONBOARDING LOGIC
+    // =====================================================================
+    function selectAuthRole(role) {
+      appState.selectedAuthRole = role;
+      ['customer', 'seller', 'rider'].forEach(r => {
+        const btn = document.getElementById(`login-role-${r}`);
+        if (!btn) return;
+        btn.className = r === role
+          ? 'min-h-[42px] px-2 py-2 rounded-xl text-xs font-black bg-[#111111] text-[#FCEE00] shadow-xs transition'
+          : 'min-h-[42px] px-2 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:text-[#111111] transition';
+      });
+
+      document.getElementById('seller-onboarding-fields').classList.toggle('hidden', role !== 'seller');
+      document.getElementById('rider-onboarding-fields').classList.toggle('hidden', role !== 'rider');
+      document.getElementById('partner-upi-onboarding-box').classList.toggle('hidden', role === 'customer');
+
+      document.getElementById('lbl-auth-name').textContent =
+        role === 'seller' ? 'Owner Full Name' : role === 'rider' ? 'Rider Full Name' : 'Full Name';
+      document.getElementById('auth-submit-btn').textContent =
+        role === 'customer' ? 'Send OTP & Login' : 'Submit Partner Details & Verify OTP';
+
+      document.getElementById('pending-status-box').classList.add('hidden');
+      document.getElementById('otp-verification-box').classList.add('hidden');
+    }
+
+    function updateRiderDepositNotice() {
+      const type = document.getElementById('rider-vehicle-type').value;
+      const pill = document.getElementById('rider-deposit-pill');
+      pill.textContent = type === 'Bike'
+        ? 'Security Deposit: ₹1,000 (Bike)'
+        : 'Security Deposit: ₹500 (Toto)';
+    }
+
+    function handleFileBadge(input, badgeId) {
+      const badge = document.getElementById(badgeId);
+      if (!badge) return;
+      if (input.files && input.files[0]) {
+        badge.textContent = `✓ Attached: ${input.files[0].name}`;
+      } else {
+        badge.textContent = '';
+      }
+    }
+
+    function applyOnboardingUpiApp(appName, suffix) {
+      const input = document.getElementById('onboarding-upi-input');
+      const rawName = (document.getElementById('auth-name').value.trim().toLowerCase().replace(/\s+/g, '') || 'partner');
+      const base = input.value.includes('@') ? input.value.split('@')[0] : (input.value.trim() || rawName);
+      input.value = `${base}${suffix}`;
+      showToast(`${appName} Selected`, `Suggested handle ${input.value} applied.`, 'info');
+    }
+
+    function verifyOnboardingOneRupeeUpi() {
+      const upiVal = document.getElementById('onboarding-upi-input').value.trim();
+      if (!upiVal.includes('@')) {
+        showToast('Enter UPI ID', 'Please enter or pick a valid UPI ID first.', 'warning');
+        return;
+      }
+      appState.onboardingUpiVerified = true;
+      appState.onboardingUpiId = upiVal;
+      const btn = document.getElementById('onboarding-upi-btn');
+      btn.textContent = '✓ ₹1 Verified';
+      btn.className = 'min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold whitespace-nowrap';
+      showToast('₹1 UPI Verified', `${upiVal} connected successfully.`, 'success');
+    }
+
+    function handleAuthStepOne(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value.trim();
+      const phone = document.getElementById('auth-phone').value.trim();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const chosenRole = appState.selectedAuthRole;
+
+      document.getElementById('pending-status-box').classList.add('hidden');
+
+      const isSuperAdmin = _0xAdminVault.verifySuperAdmin(name, phone, email);
+      const matchedExisting = appState.users.find(u => u.phone === phone);
+      const matchedPending = appState.pendingRequests.find(r => r.phone === phone);
+
+      if (!isSuperAdmin && !matchedExisting && matchedPending) {
+        document.getElementById('pending-status-text').textContent =
+          `Hi ${matchedPending.name}, your ${matchedPending.role} registration is currently awaiting Admin approval before access is activated.`;
+        document.getElementById('pending-status-box').classList.remove('hidden');
+        showToast('Pending Admin Confirmation', 'Your application is in the Admin approval queue.', 'warning');
+        return;
+      }
+
+      // Validate Seller / Rider onboarding fields if joining as a new partner
+      if (!isSuperAdmin && !matchedExisting && chosenRole === 'seller') {
+        const shopName = document.getElementById('seller-shop-name').value.trim();
+        if (!shopName) {
+          showToast('Shop Name Required', 'Please enter your Shop or Restaurant name.', 'warning');
+          return;
+        }
+        if (!appState.onboardingUpiVerified) {
+          showToast('₹1 UPI Check Required', 'Please complete the ₹1 UPI verification check above.', 'warning');
+          return;
+        }
+      }
+
+      if (!isSuperAdmin && !matchedExisting && chosenRole === 'rider') {
+        const vehNum = document.getElementById('rider-vehicle-number').value.trim().toUpperCase();
+        if (!vehNum) {
+          showToast('Vehicle Number Required', 'Please enter your Toto or Bike number.', 'warning');
+          return;
+        }
+        if (!appState.onboardingUpiVerified) {
+          showToast('₹1 UPI Check Required', 'Please complete the ₹1 UPI verification check above.', 'warning');
+          return;
+        }
+      }
+
+      let resolvedRole = chosenRole;
+      let permissions = {
+        shopping: true,
+        rides: true,
+        seller: chosenRole === 'seller',
+        rider: chosenRole === 'rider'
+      };
+
+      if (isSuperAdmin) {
+        resolvedRole = 'admin';
+        permissions = { shopping: true, rides: true, seller: true, rider: true };
+      } else if (matchedExisting) {
+        resolvedRole = matchedExisting.role;
+        permissions = { ...matchedExisting.permissions };
+      }
+
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+      appState.generatedOtp = otp;
+      appState.pendingAuth = {
+        name: isSuperAdmin ? 'Kunal Paswan' : name,
+        phone,
+        email: email || `${phone}@a2zbazar.user`,
+        role: resolvedRole,
+        isSuperAdmin,
+        isNewPartnerRegistration: !isSuperAdmin && !matchedExisting && (chosenRole === 'seller' || chosenRole === 'rider'),
+        permissions
+      };
+
+      document.getElementById('demo-otp-badge').textContent = `Code: ${otp}`;
+      document.getElementById('otp-target-phone').textContent = `+91 ${phone}`;
+      document.getElementById('auth-otp-input').value = otp;
+      document.getElementById('otp-verification-box').classList.remove('hidden');
+      showToast('OTP Sent', 'Enter the 4-digit OTP to verify.', 'success');
+    }
+
+    function verifyOtpAndComplete() {
+      const entered = document.getElementById('auth-otp-input').value.trim();
+      if (entered !== appState.generatedOtp) {
+        showToast('Invalid OTP', 'Please enter the matching 4-digit OTP.', 'error');
+        return;
+      }
+      if (!appState.pendingAuth) return;
+
+      // New Seller or Rider registrations go into Admin Approval Queue first
+      if (appState.pendingAuth.isNewPartnerRegistration) {
+        const p = appState.pendingAuth;
+        if (p.role === 'seller') {
+          const shopName = document.getElementById('seller-shop-name').value.trim();
+          const category = document.getElementById('seller-shop-cat').value;
+          const ownerPhoto = document.getElementById('seller-owner-photo').files[0]?.name || 'owner_photo.jpg';
+          const shopPhoto = document.getElementById('seller-shop-photo').files[0]?.name || 'shop_photo.jpg';
+          appState.pendingRequests.unshift({
+            id: 'req-' + Date.now(),
+            name: p.name,
+            phone: p.phone,
+            email: p.email,
+            role: 'seller',
+            shopName,
+            category,
+            ownerPhoto,
+            shopPhoto,
+            upiId: appState.onboardingUpiId,
+            upiVerified: true,
+            note: `Shop: ${shopName} (${category}) • Photos & ₹1 UPI verified`
+          });
+        } else if (p.role === 'rider') {
+          const vehicleType = document.getElementById('rider-vehicle-type').value;
+          const vehicleNumber = document.getElementById('rider-vehicle-number').value.trim().toUpperCase();
+          const depositRequired = vehicleType === 'Bike' ? 1000 : 500;
+          const idDoc = document.getElementById('rider-id-doc').files[0]?.name || 'id_proof.jpg';
+          const rcDoc = document.getElementById('rider-rc-doc').files[0]?.name || 'vehicle_rc.jpg';
+          appState.pendingRequests.unshift({
+            id: 'req-' + Date.now(),
+            name: p.name,
+            phone: p.phone,
+            email: p.email,
+            role: 'rider',
+            vehicleType,
+            vehicleNumber,
+            depositRequired,
+            idDoc,
+            rcDoc,
+            upiId: appState.onboardingUpiId,
+            upiVerified: true,
+            note: `${vehicleType} (${vehicleNumber}) • ₹${depositRequired} deposit • ID, RC & ₹1 UPI verified`
+          });
+        }
+
+        savePersistedState();
+        appState.pendingAuth = null;
+        document.getElementById('otp-verification-box').classList.add('hidden');
+        document.getElementById('pending-status-text').textContent =
+          `Thank you ${p.name}! Your ${p.role} application and ₹1 UPI verification have been sent to the Admin for confirmation.`;
+        document.getElementById('pending-status-box').classList.remove('hidden');
+        showToast('Sent for Admin Approval', 'Your partner details are awaiting Admin confirmation.', 'success');
+        return;
+      }
+
+      appState.currentUser = { ...appState.pendingAuth };
+      appState.pendingAuth = null;
+
+      if (appState.onboardingUpiVerified && appState.onboardingUpiId) {
+        appState.upi = {
+          connected: true,
+          upiId: appState.onboardingUpiId,
+          verifiedAt: new Date().toLocaleDateString()
+        };
+      }
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      applyRoleVisibility();
+      refreshAllViews();
+
+      const defaultTab = appState.currentUser.role === 'rider'
+        ? 'rider'
+        : appState.currentUser.role === 'seller'
+          ? 'seller'
+          : 'shopping';
+      switchMainTab(defaultTab);
+      showToast('Welcome to A2Z Bazar', `Signed in as ${appState.currentUser.name}.`, 'success');
+    }
+
+    function logoutUser() {
+      appState.currentUser = null;
+      appState.onboardingUpiVerified = false;
+      appState.onboardingUpiId = '';
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('otp-verification-box').classList.add('hidden');
+      document.getElementById('pending-status-box').classList.add('hidden');
+      document.getElementById('auth-form').reset();
+      selectAuthRole('customer');
+      showToast('Logged Out', 'You have signed out of A2Z Bazar.', 'info');
+    }
+
+    // =====================================================================
+    // STRICT ROLE-BASED VISIBILITY (CUSTOMER vs SELLER vs RIDER vs ADMIN)
+    // =====================================================================
+    function applyRoleVisibility() {
+      const user = appState.currentUser;
+      if (!user) return;
+
+      const isAdmin = !!user.isSuperAdmin || user.role === 'admin';
+      const isSeller = isAdmin || user.role === 'seller' || !!user.permissions?.seller;
+      const isRider = isAdmin || user.role === 'rider' || !!user.permissions?.rider;
+      const isCustomer = isAdmin || user.role === 'customer';
+
+      document.getElementById('header-role-pill').textContent = isAdmin ? 'Super Admin' : user.role;
+      document.getElementById('nav-admin-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('nav-admin-btn').classList.toggle('inline-flex', isAdmin);
+      document.getElementById('tab-admin').classList.toggle('hidden', !isAdmin);
+
+      document.getElementById('tab-seller').classList.toggle('hidden', !isSeller);
+      document.getElementById('tab-rider').classList.toggle('hidden', !isRider);
+      document.getElementById('tab-shopping').classList.toggle('hidden', !isCustomer && !isAdmin);
+      document.getElementById('tab-rides').classList.toggle('hidden', !isCustomer && !isAdmin);
+      document.getElementById('tab-orders').classList.toggle('hidden', !isCustomer && !isAdmin);
+    }
+
+    function switchMainTab(tabName) {
+      const allViews = ['shopping', 'rides', 'orders', 'seller', 'rider', 'upi', 'admin'];
+      allViews.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        if (btn.id === `tab-${tabName}`) {
+          btn.className = 'role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-black bg-[#111111] text-[#FCEE00] whitespace-nowrap transition';
+        } else if (btn.id === 'tab-admin') {
+          btn.className = 'role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-black bg-[#FCEE00] text-[#111111] whitespace-nowrap transition';
+        } else {
+          btn.className = 'role-tab min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:bg-neutral-200/70 whitespace-nowrap transition';
+        }
+      });
+
+      if (tabName === 'admin') renderAdminDashboard();
+      if (tabName === 'seller') renderSellerView();
+      if (tabName === 'rider') renderRiderView();
+      if (tabName === 'orders') renderOrdersView();
+    }
+
+    // =====================================================================
+    // SMART TYPEAHEAD AUTO-SUGGESTIONS (CUSTOMER SEARCH & SELLER ITEMS)
+    // =====================================================================
+    function buildSearchSuggestionsHtml(rawQuery) {
+      const q = (rawQuery || '').trim().toLowerCase();
+      if (!q) return '';
+
+      const matchingProducts = appState.products.filter(p =>
+        p.name.toLowerCase().startsWith(q) || p.name.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      const matchingCategories = Object.keys(CATEGORY_PALETTE).filter(c =>
+        c !== 'All' && (c.toLowerCase().startsWith(q) || c.toLowerCase().includes(q))
+      ).slice(0, 3);
+
+      const rideMatches = [
+        { label: 'Shared Toto Ride', tag: 'Ride & Delivery' },
+        { label: 'Private Toto Ride', tag: 'Ride & Delivery' },
+        { label: 'Bike Taxi', tag: 'Ride & Delivery' },
+        { label: 'Quick Parcel Delivery', tag: 'Ride & Delivery' }
+      ].filter(r => r.label.toLowerCase().includes(q));
+
+      if (!matchingProducts.length && !matchingCategories.length && !rideMatches.length) {
+        return `<div class="p-3 text-xs text-neutral-500">No instant suggestions for "${rawQuery}"</div>`;
+      }
+
+      let html = '<div class="divide-y divide-neutral-100">';
+      matchingCategories.forEach(cat => {
+        const pal = CATEGORY_PALETTE[cat];
+        html += `
+          <button type="button" onclick="pickSearchCategorySuggestion('${cat}')"
+            class="w-full px-4 py-2.5 text-left hover:bg-[#FFFDF0] flex items-center justify-between text-xs">
+            <span class="font-extrabold text-[#111111]">${pal.icon} ${cat}</span>
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-neutral-600 font-bold text-[10px]">Category</span>
+          </button>
+        `;
+      });
+
+      matchingProducts.forEach(prod => {
+        html += `
+          <button type="button" onclick="pickSearchProductSuggestion('${prod.name.replace(/'/g, "\\'")}')"
+            class="w-full px-4 py-2.5 text-left hover:bg-[#FFFDF0] flex items-center justify-between text-xs">
+            <span class="font-bold text-[#111111]">${prod.emoji || '🛍️'} ${prod.name}</span>
+            <span class="font-black text-[#111111]">₹${prod.price}</span>
+          </button>
+        `;
+      });
+
+      rideMatches.forEach(r => {
+        html += `
+          <button type="button" onclick="pickSearchRideSuggestion('${r.label}')"
+            class="w-full px-4 py-2.5 text-left hover:bg-[#FFFDF0] flex items-center justify-between text-xs">
+            <span class="font-extrabold text-[#111111]">🛺 ${r.label}</span>
+            <span class="px-2 py-0.5 rounded bg-[#FCEE00] text-[#111111] font-black text-[10px]">${r.tag}</span>
+          </button>
+        `;
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    function showSearchSuggestions(query) {
+      const html = buildSearchSuggestionsHtml(query);
+      const deskDrop = document.getElementById('desktop-search-dropdown');
+      const mobDrop = document.getElementById('mobile-search-dropdown');
+      if (deskDrop) {
+        deskDrop.innerHTML = html;
+        deskDrop.classList.toggle('hidden', !html);
+      }
+      if (mobDrop) {
+        mobDrop.innerHTML = html;
+        mobDrop.classList.toggle('hidden', !html);
+      }
+    }
+
+    function hideSearchSuggestions() {
+      document.getElementById('desktop-search-dropdown')?.classList.add('hidden');
+      document.getElementById('mobile-search-dropdown')?.classList.add('hidden');
+    }
+
+    function pickSearchCategorySuggestion(cat) {
+      hideSearchSuggestions();
+      appState.searchQuery = '';
+      document.getElementById('universal-search-input').value = '';
+      document.getElementById('mobile-universal-search-input').value = '';
+      switchMainTab('shopping');
+      selectCategory(cat);
+    }
+
+    function pickSearchProductSuggestion(name) {
+      hideSearchSuggestions();
+      switchMainTab('shopping');
+      handleUniversalSearch(name);
+      hideSearchSuggestions();
+    }
+
+    function pickSearchRideSuggestion(rideLabel) {
+      hideSearchSuggestions();
+      switchMainTab('rides');
+      const sel = document.getElementById('ride-service-select');
+      for (let i = 0; i < sel.options.length; i++) {
+        if (rideLabel.includes(sel.options[i].value)) {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+      updateRideEstimate();
+    }
+
+    function handleUniversalSearch(query) {
+      appState.searchQuery = query.trim().toLowerCase();
+      const desktopSearch = document.getElementById('universal-search-input');
+      const mobileSearch = document.getElementById('mobile-universal-search-input');
+      if (desktopSearch && desktopSearch.value !== query) desktopSearch.value = query;
+      if (mobileSearch && mobileSearch.value !== query) mobileSearch.value = query;
+
+      showSearchSuggestions(query);
+      renderProducts();
+    }
+
+    // Seller Item Name Auto-Suggestions
+    function showSellerItemSuggestions(rawQuery) {
+      const q = (rawQuery || '').trim().toLowerCase();
+      const drop = document.getElementById('seller-suggestions-dropdown');
+      if (!drop) return;
+      if (!q) {
+        drop.classList.add('hidden');
+        return;
+      }
+
+      const matches = SELLER_CATALOG_SUGGESTIONS.filter(item =>
+        item.name.toLowerCase().startsWith(q) || item.name.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      if (!matches.length) {
+        drop.classList.add('hidden');
+        return;
+      }
+
+      drop.innerHTML = matches.map(m => `
+        <button type="button" onclick="applySellerItemSuggestion('${m.name.replace(/'/g, "\\'")}', '${m.category}', ${m.price})"
+          class="w-full px-3.5 py-2.5 text-left hover:bg-[#FFFDF0] border-b last:border-b-0 border-neutral-100 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-extrabold text-[#111111]">${m.name}</div>
+            <div class="text-[10px] text-neutral-500">${m.category}</div>
+          </div>
+          <span class="font-black text-[#111111]">₹${m.price}</span>
+        </button>
+      `).join('');
+      drop.classList.remove('hidden');
+    }
+
+    function applySellerItemSuggestion(name, category, price) {
+      document.getElementById('seller-item-name').value = name;
+      document.getElementById('seller-item-cat').value = category;
+      document.getElementById('seller-item-price').value = price;
+      document.getElementById('seller-suggestions-dropdown').classList.add('hidden');
+    }
+
+    // Multi-Item Group Photo Splitter Preview
+    function simulateMultiItemPhotoSplit(input) {
+      if (!input.files || !input.files[0]) return;
+      const preview = document.getElementById('multi-item-split-preview');
+      const drafts = [
+        { name: 'Detected Pack Item 1', category: 'Grocery & Ration', price: 65, emoji: '📦' },
+        { name: 'Detected Snack Item 2', category: 'Fast Food & Momos', price: 80, emoji: '🥟' },
+        { name: 'Detected Care Item 3', category: 'Cosmetics & Care', price: 120, emoji: '💄' },
+        { name: 'Detected Sweet Item 4', category: 'Sweets & Bakery', price: 95, emoji: '🍬' }
+      ];
+      preview.classList.remove('hidden');
+      preview.innerHTML = drafts.map((d, idx) => `
+        <div class="p-3 rounded-2xl bg-white border border-neutral-200 space-y-2">
+          <div class="h-14 rounded-xl bg-[#FFFDF0] flex items-center justify-center text-2xl">${d.emoji}</div>
+          <div class="text-xs font-extrabold text-[#111111]">${d.name}</div>
+          <div class="text-[11px] text-neutral-500">${d.category} • ₹${d.price}</div>
+          <button type="button" onclick="confirmSplitDraftItem(${idx})"
+            class="w-full min-h-[34px] rounded-xl bg-[#111111] text-[#FCEE00] text-[11px] font-extrabold">
+            Confirm &amp; Add
+          </button>
+        </div>
+      `).join('');
+      showToast('Group Photo Split', '4 items detected. Review & confirm to publish.', 'info');
+    }
+
+    function confirmSplitDraftItem(idx) {
+      const drafts = [
+        { name: 'Detected Pack Item 1', category: 'Grocery & Ration', price: 65, emoji: '📦' },
+        { name: 'Detected Snack Item 2', category: 'Fast Food & Momos', price: 80, emoji: '🥟' },
+        { name: 'Detected Care Item 3', category: 'Cosmetics & Care', price: 120, emoji: '💄' },
+        { name: 'Detected Sweet Item 4', category: 'Sweets & Bakery', price: 95, emoji: '🍬' }
+      ];
+      const d = drafts[idx];
+      if (!d) return;
+      appState.products.unshift({
+        id: 'item-' + Date.now(),
+        name: d.name,
+        category: d.category,
+        price: d.price,
+        rating: '4.7',
+        eta: '30 mins',
+        emoji: d.emoji
+      });
+      savePersistedState();
+      renderCategories();
+      renderProducts();
+      renderSellerView();
+      showToast('Item Confirmed', `${d.name} added to catalog.`, 'success');
+    }
+
+    // =====================================================================
+    // SHOPPING & FOOD STOREFRONT RENDERING
+    // =====================================================================
+    function applySettingsToUI() {
+      const s = appState.settings;
+      document.getElementById('announcement-text').textContent = s.announcement;
+      document.getElementById('hero-headline').textContent = s.headline;
+      document.getElementById('hero-min-order').textContent = `₹${s.minOrderAmount}`;
+      document.getElementById('hero-free-above').textContent = `₹${s.freeDeliveryAbove}+`;
+      document.getElementById('header-channel-link').href = s.channelUrl;
+      document.getElementById('hero-channel-link').href = s.channelUrl;
+      document.getElementById('footer-channel-link').href = s.channelUrl;
+
+      document.getElementById('fee-rules-list').innerHTML = `
+        <li>• Minimum Order: <strong>₹${s.minOrderAmount}</strong></li>
+        <li>• ₹${s.minOrderAmount}–₹${s.freeDeliveryAbove - 1} Orders: <strong>₹${s.smallOrderFee} delivery fee</strong></li>
+        <li>• Orders <strong>₹${s.freeDeliveryAbove}+</strong> inside Birpara: <strong>Free Delivery</strong></li>
+        <li>• Rides: <strong>₹${s.rideBaseFare} base + ₹${s.ridePerKmInside}/km</strong> (Outside: ₹${s.ridePerKmOutside}/km)</li>
+      `;
+
+      const upiPill = document.getElementById('upi-status-pill');
+      const upiBadge = document.getElementById('upi-badge-state');
+      if (appState.upi.connected) {
+        upiPill.textContent = `₹1 UPI Active (${appState.upi.upiId})`;
+        upiPill.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg';
+        if (upiBadge) {
+          upiBadge.textContent = 'Connected';
+          upiBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        }
+      } else {
+        upiPill.textContent = '₹1 UPI: Not Linked';
+        upiPill.className = 'text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg';
+        if (upiBadge) {
+          upiBadge.textContent = 'Pending';
+          upiBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+        }
+      }
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(appState.products.map(p => p.category))];
+      const container = document.getElementById('category-filters');
+      container.innerHTML = cats.map(cat => {
+        const pal = CATEGORY_PALETTE[cat] || CATEGORY_PALETTE['All'];
+        const isActive = appState.selectedCategory === cat;
+        return `
+          <button type="button" onclick="selectCategory('${cat}')"
+            class="snap-start min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-extrabold border whitespace-nowrap transition ${isActive ? pal.pillActive : pal.pillIdle}">
+            <span>${pal.icon}</span>
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = appState.searchQuery;
+      const list = appState.products.filter(p => {
+        const catOk = appState.selectedCategory === 'All' || p.category === appState.selectedCategory;
+        const searchOk = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      document.getElementById('product-count-label').textContent = `Showing ${list.length} item${list.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('products-grid');
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-neutral-200 text-xs font-bold text-neutral-500">No items match your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(prod => {
+        const pal = CATEGORY_PALETTE[prod.category] || CATEGORY_PALETTE['All'];
+        const inCart = appState.cart.find(c => c.id === prod.id);
+        return `
+          <div class="bg-white rounded-2xl border border-neutral-200 p-3 sm:p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="h-28 sm:h-32 rounded-2xl ${pal.cardBg} flex items-center justify-center text-4xl mb-2.5 relative">
+                <span>${prod.emoji || '🛍️'}</span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-white/90 text-[#111111] text-[10px] font-extrabold shadow-2xs">
+                  ★ ${prod.rating || '4.7'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-block px-2 py-0.5 rounded-md ${pal.tagBg} text-[10px] font-extrabold truncate">${prod.category}</span>
+                <span class="text-[10px] font-semibold text-neutral-400 shrink-0">${prod.eta || '30 mins'}</span>
+              </div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-[#111111] mt-1.5 line-clamp-2">${prod.name}</h3>
+            </div>
+            <div class="flex items-center justify-between pt-3 mt-2.5 border-t border-neutral-100">
+              <span class="text-sm sm:text-base font-black text-[#111111]">₹${prod.price}</span>
+              ${
+                inCart
+                  ? `<div class="flex items-center gap-1 bg-[#FCEE00]/40 rounded-xl px-1.5 py-1">
+                      <button type="button" onclick="updateCartQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-white font-black text-xs">-</button>
+                      <span class="text-xs font-black px-1">${inCart.qty}</span>
+                      <button type="button" onclick="updateCartQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-[#111111] text-[#FCEE00] font-black text-xs">+</button>
+                    </div>`
+                  : `<button type="button" onclick="addToCart('${prod.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FCEE00] hover:bg-[#111111] text-[#111111] hover:text-[#FCEE00] text-xs font-extrabold transition">+ Add</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Cart & Order Pricing Engine (₹50 Min Order, ₹15 Fee under ₹100, Free ₹100+)
+    function addToCart(prodId) {
+      const item = appState.products.find(p => p.id === prodId);
+      if (!item) return;
+      const found = appState.cart.find(c => c.id === prodId);
+      if (found) found.qty += 1;
+      else appState.cart.push({ ...item, qty: 1 });
+      updateCartUI();
+      renderProducts();
+      showToast('Added', `${item.name} added to cart.`, 'success');
+    }
+
+    function updateCartQty(prodId, delta) {
+      const idx = appState.cart.findIndex(c => c.id === prodId);
+      if (idx === -1) return;
+      appState.cart[idx].qty += delta;
+      if (appState.cart[idx].qty <= 0) appState.cart.splice(idx, 1);
+      updateCartUI();
+      renderProducts();
+    }
+
+    function calculateCartTotals() {
+      const s = appState.settings;
+      const count = appState.cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = appState.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const fee = subtotal > 0 && subtotal < s.freeDeliveryAbove ? s.smallOrderFee : 0;
+      return { count, subtotal, fee, total: subtotal + fee };
+    }
+
+    function updateCartUI() {
+      const { count, subtotal, fee, total } = calculateCartTotals();
+      document.getElementById('cart-count-badge').textContent = count;
+      document.getElementById('mobile-cart-count').textContent = count;
+      document.getElementById('drawer-cart-count').textContent = `${count} item${count === 1 ? '' : 's'}`;
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
+      document.getElementById('cart-fee-hint').textContent = `Free ₹${appState.settings.freeDeliveryAbove}+`;
+      document.getElementById('cart-delivery-fee').textContent = fee === 0 && subtotal > 0 ? 'FREE' : `₹${fee}`;
+      document.getElementById('cart-total').textContent = `₹${total}`;
+
+      const box = document.getElementById('cart-items-container');
+      if (appState.cart.length === 0) {
+        box.innerHTML = `<div class="py-12 text-center text-xs text-neutral-500 font-semibold">Your cart is currently empty.</div>`;
+        return;
+      }
+
+      box.innerHTML = appState.cart.map(c => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-50 border border-neutral-200">
+          <div>
+            <div class="text-xs font-extrabold text-[#111111]">${c.name}</div>
+            <div class="text-xs text-neutral-600">₹${c.price} × ${c.qty}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="updateCartQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-white border font-bold text-xs">-</button>
+            <span class="text-xs font-black w-5 text-center">${c.qty}</span>
+            <button type="button" onclick="updateCartQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-[#111111] text-[#FCEE00] font-bold text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-y-full', 'sm:translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-y-full', 'sm:translate-x-full');
+      }
+    }
+
+    function checkoutCart() {
+      const { subtotal, total } = calculateCartTotals();
+      if (subtotal === 0) {
+        showToast('Empty Cart', 'Add items before placing an order.', 'warning');
+        return;
+      }
+      if (subtotal < appState.settings.minOrderAmount) {
+        showToast('Minimum Order ₹' + appState.settings.minOrderAmount, `Add ₹${appState.settings.minOrderAmount - subtotal} more to place your order.`, 'warning');
+        return;
+      }
+
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+      appState.orders.unshift({
+        id: 'A2Z-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'Delivery',
+        summary: appState.cart.map(i => `${i.name} (x${i.qty})`).join(', '),
+        grossAmount: total,
+        status: 'Out for Delivery',
+        riderName: appState.incomingRider.name,
+        riderVehicle: appState.incomingRider.vehicle,
+        deliveryOtp: otp,
+        otpVerified: false,
+        date: 'Just now'
+      });
+
+      appState.cart = [];
+      savePersistedState();
+      updateCartUI();
+      renderProducts();
+      toggleCartDrawer(false);
+      switchMainTab('orders');
+      showToast('Order Placed', `Your Delivery OTP is ${otp}`, 'success');
+    }
+
+    // =====================================================================
+    // RIDE & DELIVERY MODE (₹12 BASE + ₹4/KM INSIDE | ₹8/KM OUTSIDE)
+    // =====================================================================
+    function renderRideOptionsCards() {
+      const s = appState.settings;
+      const options = [
+        { name: 'Shared Toto', fare: `₹${s.rideBaseFare} + ₹${s.ridePerKmInside}/km`, desc: 'Affordable shared ride inside Birpara', icon: '🛺' },
+        { name: 'Private Toto', fare: `1.5× Local Slab`, desc: 'Dedicated Toto for family or luggage', icon: '🚖' },
+        { name: 'Bike Taxi', fare: `₹${s.rideBaseFare} + ₹${s.ridePerKmInside}/km`, desc: 'Fast single-rider local commute', icon: '🏍️' },
+        { name: 'Quick Parcel Drop', fare: `₹${s.ridePerKmOutside}/km outside`, desc: 'Birpara & nearby tea garden parcel delivery', icon: '📦' }
+      ];
+      document.getElementById('ride-options-cards').innerHTML = options.map(o => `
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${o.icon}</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-[#111111]">${o.name}</div>
+              <div class="text-xs text-neutral-500">${o.desc}</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-extrabold text-[#111111] bg-[#FCEE00] px-2.5 py-1 rounded-lg whitespace-nowrap">${o.fare}</span>
+        </div>
+      `).join('');
+    }
+
+    function syncRideDistance(val) {
+      const km = Math.max(1, Number(val || 1));
+      document.getElementById('ride-distance-range').value = Math.min(50, km);
+      document.getElementById('ride-distance-input').value = km;
+      document.getElementById('ride-km-label').textContent = `${km} km`;
+      updateRideEstimate();
+    }
+
+    function updateRideEstimate() {
+      const s = appState.settings;
+      const sel = document.getElementById('ride-service-select');
+      const mult = Number(sel.options[sel.selectedIndex]?.dataset.mult || 1);
+      const zone = document.getElementById('ride-zone-select').value;
+      const km = Math.max(1, Number(document.getElementById('ride-distance-input').value || 1));
+
+      let rawFare = 0;
+      let formulaNote = '';
+      if (zone === 'inside') {
+        const extraKm = Math.max(0, km - 1);
+        rawFare = Math.round((s.rideBaseFare + extraKm * s.ridePerKmInside) * mult);
+        formulaNote = `₹${s.rideBaseFare} base + ${extraKm} extra km × ₹${s.ridePerKmInside}`;
+      } else {
+        rawFare = Math.round(km * s.ridePerKmOutside * mult);
+        formulaNote = `${km} km × ₹${s.ridePerKmOutside}/km (Outside Birpara)`;
+      }
+
+      document.getElementById('ride-fare-preview').textContent = `₹${rawFare}`;
+      document.getElementById('ride-formula-note').textContent = formulaNote;
+      return rawFare;
+    }
+
+    function bookRideOrParcel(e) {
+      e.preventDefault();
+      const fare = updateRideEstimate();
+      const service = document.getElementById('ride-service-select').value;
+      const zoneLabel = document.getElementById('ride-zone-select').value === 'inside' ? 'Inside Birpara' : 'Outside Birpara';
+      const km = Math.max(1, Number(document.getElementById('ride-distance-input').value || 1));
+      const pickup = document.getElementById('ride-pickup-input').value.trim();
+      const drop = document.getElementById('ride-drop-input').value.trim();
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+
+      appState.orders.unshift({
+        id: 'RIDE-' + Math.floor(1000 + Math.random() * 9000),
+        type: service,
+        summary: `${service} (${zoneLabel}, ${km} km): ${pickup} → ${drop}`,
+        grossAmount: fare,
+        status: 'Rider Assigned',
+        riderName: appState.incomingRider.name,
+        riderVehicle: appState.incomingRider.vehicle,
+        deliveryOtp: otp,
+        otpVerified: false,
+        date: 'Just now'
+      });
+
+      savePersistedState();
+      e.target.reset();
+      syncRideDistance(3);
+      switchMainTab('orders');
+      showToast('Ride Booked', `Your Delivery/Ride OTP is ${otp}`, 'success');
+    }
+
+    // =====================================================================
+    // CUSTOMER ORDERS, SELLER WORKSPACE & RIDER WORKSPACE
+    // =====================================================================
+    function renderOrdersView() {
+      document.getElementById('orders-count-badge').textContent = appState.orders.length;
+      const container = document.getElementById('orders-list');
+      container.innerHTML = appState.orders.map(ord => `
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-black text-[#111111]">${ord.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${ord.otpVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-[#FCEE00] text-[#111111]'} text-[11px] font-black">
+                ${ord.otpVerified ? 'Delivered & Verified' : ord.status}
+              </span>
+              <span class="text-xs text-neutral-400">${ord.date}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-neutral-800">${ord.summary}</p>
+            <p class="text-xs text-neutral-500">Assigned Rider: <strong class="text-[#111111]">${ord.riderName || 'Deepak Roy'}</strong> • ${ord.riderVehicle || 'WB-74-AR-4102'}</p>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-neutral-400 uppercase">Delivery OTP</div>
+              <div class="text-base font-mono font-black text-[#111111] tracking-widest">${ord.deliveryOtp}</div>
+            </div>
+            <div class="text-base font-black text-[#111111]">₹${ord.grossAmount}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSellerView() {
+      const r = appState.incomingRider;
+      document.getElementById('seller-incoming-rider').innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-black/10 flex items-center justify-center text-2xl">${r.avatar}</div>
+          <div>
+            <div class="text-sm font-black text-[#111111]">${r.name} • <span class="text-xs font-bold text-neutral-600">${r.phone}</span></div>
+            <div class="text-xs font-semibold text-neutral-700">Vehicle: ${r.vehicle} • Live Progress: <strong class="text-[#111111]">${r.status} (${r.eta})</strong></div>
+          </div>
+        </div>
+        <button type="button" onclick="markSellerHandoverReady()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#111111] text-[#FCEE00] text-xs font-extrabold">
+          Mark Ready for Pickup
+        </button>
+      `;
+
+      document.getElementById('seller-items-list').innerHTML = appState.products.map(p => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-[#111111]">${p.emoji || '🛍️'} ${p.name}</div>
+            <div class="text-xs text-neutral-500">${p.category}</div>
+          </div>
+          <span class="text-sm font-black text-[#111111]">₹${p.price}</span>
+        </div>
+      `).join('');
+    }
+
+    function markSellerHandoverReady() {
+      appState.incomingRider.status = 'Ready at Counter (Direct Handover)';
+      savePersistedState();
+      renderSellerView();
+      showToast('Pickup Ready', 'Rider can pick up directly without shop OTP delay.', 'success');
+    }
+
+    function sellerAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('seller-item-name').value.trim();
+      const category = document.getElementById('seller-item-cat').value;
+      const price = Math.max(1, Number(document.getElementById('seller-item-price').value));
+      const pal = CATEGORY_PALETTE[category] || CATEGORY_PALETTE['All'];
+
+      appState.products.unshift({
+        id: 'item-' + Date.now(),
+        name,
+        category,
+        price,
+        rating: '4.8',
+        eta: '30 mins',
+        emoji: pal.icon
+      });
+      savePersistedState();
+      e.target.reset();
+      document.getElementById('seller-suggestions-dropdown')?.classList.add('hidden');
+      renderCategories();
+      renderProducts();
+      renderSellerView();
+      showToast('Item Published', `${name} added to A2Z Bazar.`, 'success');
+    }
+
+    function filterRiderTasks(mode) {
+      appState.riderTaskFilter = mode;
+      renderRiderView();
+    }
+
+    function renderRiderView() {
+      const pct = Number(appState.settings.riderCommissionPct || 0);
+      const tasks = appState.riderTaskFilter === 'active'
+        ? appState.orders.filter(o => !o.otpVerified)
+        : appState.orders;
+
+      const container = document.getElementById('rider-tasks-list');
+      if (!tasks.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-neutral-500 bg-neutral-50 rounded-2xl">No active tasks in this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = tasks.map(ord => {
+        const feeCut = Math.round((ord.grossAmount * pct) / 100);
+        const netEarning = ord.grossAmount - feeCut;
+
+        return `
+          <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-black text-[#111111]">${ord.id}</span>
+                <span class="text-xs font-bold text-neutral-500">${ord.otpVerified ? 'Completed' : ord.status}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-neutral-800">${ord.summary}</p>
+              <p class="text-xs text-neutral-600">Gross: ₹${ord.grossAmount} • Platform (${pct}%): ₹${feeCut} • <strong class="text-emerald-700">Net Earning: ₹${netEarning}</strong></p>
+            </div>
+
+            ${
+              ord.otpVerified
+                ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">Customer OTP Verified</span>`
+                : `<div class="flex items-center gap-2">
+                    <input id="rider-otp-${ord.id}" type="text" maxlength="4" inputmode="numeric" placeholder="Customer OTP"
+                      class="w-32 min-h-[42px] px-3 rounded-xl border border-neutral-300 bg-white text-center font-mono text-xs font-black" />
+                    <button type="button" onclick="verifyRiderDeliveryOtp('${ord.id}')"
+                      class="min-h-[42px] px-4 py-2 rounded-xl bg-[#111111] text-[#FCEE00] text-xs font-extrabold">
+                      Verify &amp; Deliver
+                    </button>
+                  </div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function verifyRiderDeliveryOtp(orderId) {
+      const input = document.getElementById(`rider-otp-${orderId}`);
+      const ord = appState.orders.find(o => o.id === orderId);
+      if (!ord || !input) return;
+      if (input.value.trim() !== ord.deliveryOtp) {
+        showToast('OTP Mismatch', 'Ask the customer for their 4-digit Delivery OTP.', 'error');
+        return;
+      }
+      ord.otpVerified = true;
+      ord.status = 'Delivered';
+      savePersistedState();
+      renderRiderView();
+      renderOrdersView();
+      showToast('Delivery Completed', `Order ${orderId} verified with customer OTP.`, 'success');
+    }
+
+    // =====================================================================
+    // ₹1 UPI CONNECTION & SUGGESTIONS
+    // =====================================================================
+    function applyMainUpiSuggestion(appName, suffix) {
+      const input = document.getElementById('upi-id-input');
+      const userPrefix = (appState.currentUser?.name || 'user').toLowerCase().replace(/\s+/g, '');
+      const base = input.value.includes('@') ? input.value.split('@')[0] : (input.value.trim() || userPrefix);
+      input.value = `${base}${suffix}`;
+      showToast(`${appName} Selected`, `Suggested handle ${input.value} ready for ₹1 verification.`, 'info');
+    }
+
+    function appendUpiSuffix(suffix) {
+      const input = document.getElementById('upi-id-input');
+      const userPrefix = (appState.currentUser?.name || 'user').toLowerCase().replace(/\s+/g, '');
+      const base = input.value.includes('@') ? input.value.split('@')[0] : (input.value.trim() || userPrefix);
+      input.value = `${base}${suffix}`;
+    }
+
+    function completeOneRupeeUpiCheck(e) {
+      e.preventDefault();
+      const upiId = document.getElementById('upi-id-input').value.trim();
+      if (!upiId.includes('@')) {
+        showToast('Invalid UPI ID', 'Enter a valid UPI ID such as name@ybl.', 'warning');
+        return;
+      }
+      appState.upi = {
+        connected: true,
+        upiId,
+        verifiedAt: new Date().toLocaleDateString()
+      };
+      savePersistedState();
+      applySettingsToUI();
+      showToast('₹1 UPI Connected', `${upiId} is now verified and active.`, 'success');
+    }
+
+    // =====================================================================
+    // SUPER ADMIN CONTROL CENTER (KUNAL PASWAN ONLY)
+    // =====================================================================
+    function renderAdminDashboard() {
+      const s = appState.settings;
+      document.getElementById('pending-badge-count').textContent = appState.pendingRequests.length;
+      document.getElementById('kpi-pending').textContent = appState.pendingRequests.length;
+      document.getElementById('kpi-users').textContent = appState.users.length;
+      document.getElementById('kpi-products').textContent = appState.products.length;
+      document.getElementById('kpi-support').textContent = appState.supportLogs.length;
+
+      // 1. Pending Join Requests
+      const pendingBox = document.getElementById('admin-pending-list');
+      if (appState.pendingRequests.length === 0) {
+        pendingBox.innerHTML = `<p class="text-xs text-neutral-500 col-span-full">No pending partner or user approvals.</p>`;
+      } else {
+        pendingBox.innerHTML = appState.pendingRequests.map(r => `
+          <div class="p-4 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-black text-[#111111]">${r.name}</span>
+                <span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#FCEE00] text-[#111111]">${r.role}</span>
+              </div>
+              <div class="text-xs text-neutral-600 mt-0.5">+91 ${r.phone} • ${r.email}</div>
+              <div class="text-xs font-semibold text-neutral-700 mt-1.5">${r.note}</div>
+              ${r.upiId ? `<div class="text-[11px] font-bold text-emerald-700 mt-1">✓ UPI: ${r.upiId} (₹1 Verified)</div>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="approveJoin('${r.id}')" class="flex-1 min-h-[40px] rounded-xl bg-[#111111] text-[#FCEE00] text-xs font-extrabold">Approve &amp; Activate</button>
+              <button type="button" onclick="rejectJoin('${r.id}')" class="px-3.5 min-h-[40px] rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Reject</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. Members & Access Toggles
+      document.getElementById('admin-users-list').innerHTML = appState.users.map(u => `
+        <div class="p-4 rounded-2xl border border-neutral-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-[#111111]">${u.name} <span class="text-[11px] uppercase px-2 py-0.5 rounded bg-neutral-100 ml-1">${u.role}</span></div>
+            <div class="text-xs text-neutral-500">+91 ${u.phone} • ${u.email}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${['shopping', 'rides', 'seller', 'rider'].map(perm => `
+              <button type="button" onclick="togglePerm('${u.id}', '${perm}')"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border ${u.permissions[perm] ? 'bg-[#111111] text-[#FCEE00] border-[#111111]' : 'bg-white text-neutral-400 border-neutral-200'}">
+                ${u.permissions[perm] ? '✓' : '✕'} ${perm}
+              </button>
+            `).join('')}
+            <button type="button" onclick="removeUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Settings Inputs
+      document.getElementById('cfg-min-order').value = s.minOrderAmount;
+      document.getElementById('cfg-small-fee').value = s.smallOrderFee;
+      document.getElementById('cfg-free-above').value = s.freeDeliveryAbove;
+      document.getElementById('cfg-rider-comm').value = s.riderCommissionPct;
+      document.getElementById('cfg-food-comm').value = s.foodCommissionPct;
+      document.getElementById('cfg-cosmetic-comm').value = s.cosmeticCommissionPct;
+      document.getElementById('cfg-ride-base').value = s.rideBaseFare;
+      document.getElementById('cfg-ride-perkm').value = s.ridePerKmInside;
+      document.getElementById('cfg-ride-outside').value = s.ridePerKmOutside;
+      document.getElementById('cfg-channel-url').value = s.channelUrl;
+      document.getElementById('cfg-support-phone').value = s.supportPhone || '';
+
+      // 4. Masked Bank Settlement Summary (Visible ONLY to verified Super Admin)
+      const settle = _0xAdminVault.getMaskedSettlement();
+      document.getElementById('admin-settlement-box').innerHTML = `
+        <div><span class="text-neutral-400 block">Bank &amp; Branch</span><strong class="text-[#111111]">${settle.bank}</strong></div>
+        <div><span class="text-neutral-400 block">Account Holder &amp; Number</span><strong class="text-[#111111]">${settle.holder} (${settle.maskedAccount})</strong></div>
+        <div><span class="text-neutral-400 block">IFSC Code</span><strong class="font-mono text-[#111111]">${settle.ifsc}</strong></div>
+      `;
+
+      // 5. Support Logs
+      document.getElementById('admin-support-list').innerHTML = appState.supportLogs.map(log => `
+        <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-xs flex items-center justify-between gap-2">
+          <div><strong>${log.sender}:</strong> ${log.message}</div>
+          <span class="text-neutral-400 whitespace-nowrap">${log.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function approveJoin(reqId) {
+      const idx = appState.pendingRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = appState.pendingRequests.splice(idx, 1)[0];
+      appState.users.unshift({
+        id: 'u-' + Date.now(),
+        name: req.name,
+        phone: req.phone,
+        email: req.email,
+        role: req.role,
+        permissions: {
+          shopping: true,
+          rides: true,
+          seller: req.role === 'seller',
+          rider: req.role === 'rider'
+        }
+      });
+      savePersistedState();
+      renderAdminDashboard();
+      showToast('Approved', `${req.name} is now approved and active.`, 'success');
+    }
+
+    function rejectJoin(reqId) {
+      const idx = appState.pendingRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = appState.pendingRequests[idx];
+      showConfirmModal('Reject Request?', `Reject verification request from ${req.name}?`, () => {
+        appState.pendingRequests.splice(idx, 1);
+        savePersistedState();
+        renderAdminDashboard();
+        showToast('Rejected', `${req.name} was rejected.`, 'info');
+      });
+    }
+
+    function simulateJoinRequest() {
+      const samples = [
+        { name: 'Priya Saha', role: 'seller', note: 'Shop: Birpara Sweets Corner • Photos & ₹1 UPI verified' },
+        { name: 'Raju Oraon', role: 'rider', note: 'Bike (WB-74-K-9104) • ₹1,000 deposit • ID, RC & ₹1 UPI verified' }
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      appState.pendingRequests.unshift({
+        id: 'req-' + Date.now(),
+        name: pick.name,
+        phone: '964100' + Math.floor(1000 + Math.random() * 8999),
+        email: `${pick.name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+        role: pick.role,
+        upiId: `${pick.name.split(' ')[0].toLowerCase()}@ybl`,
+        upiVerified: true,
+        note: pick.note
+      });
+      savePersistedState();
+      renderAdminDashboard();
+      showToast('New Partner Request', `${pick.name} added to approval queue.`, 'info');
+    }
+
+    function togglePerm(userId, perm) {
+      const u = appState.users.find(item => item.id === userId);
+      if (!u) return;
+      u.permissions[perm] = !u.permissions[perm];
+      savePersistedState();
+      renderAdminDashboard();
+    }
+
+    function removeUser(userId) {
+      const idx = appState.users.findIndex(item => item.id === userId);
+      if (idx === -1) return;
+      const u = appState.users[idx];
+      showConfirmModal('Remove Member?', `Remove ${u.name} from A2Z Bazar?`, () => {
+        appState.users.splice(idx, 1);
+        savePersistedState();
+        renderAdminDashboard();
+        showToast('Removed', `${u.name} has been removed.`, 'info');
+      });
+    }
+
+    function saveAdminSettings() {
+      const s = appState.settings;
+      s.minOrderAmount = Math.max(0, Number(document.getElementById('cfg-min-order').value || 50));
+      s.smallOrderFee = Math.max(0, Number(document.getElementById('cfg-small-fee').value || 15));
+      s.freeDeliveryAbove = Math.max(0, Number(document.getElementById('cfg-free-above').value || 100));
+      s.riderCommissionPct = Math.max(0, Number(document.getElementById('cfg-rider-comm').value || 0));
+      s.foodCommissionPct = Math.max(0, Number(document.getElementById('cfg-food-comm').value || 0));
+      s.cosmeticCommissionPct = Math.max(0, Number(document.getElementById('cfg-cosmetic-comm').value || 0));
+      s.rideBaseFare = Math.max(0, Number(document.getElementById('cfg-ride-base').value || 12));
+      s.ridePerKmInside = Math.max(0, Number(document.getElementById('cfg-ride-perkm').value || 4));
+      s.ridePerKmOutside = Math.max(0, Number(document.getElementById('cfg-ride-outside').value || 8));
+
+      const ch = document.getElementById('cfg-channel-url').value.trim();
+      if (ch) s.channelUrl = ch;
+      s.supportPhone = document.getElementById('cfg-support-phone').value.trim();
+
+      savePersistedState();
+      applySettingsToUI();
+      renderRideOptionsCards();
+      updateRideEstimate();
+      updateCartUI();
+      showToast('Settings Saved', 'All Birpara pricing, commissions & links updated.', 'success');
+    }
+
+    function refreshAllViews() {
+      applySettingsToUI();
+      renderCategories();
+      renderProducts();
+      renderRideOptionsCards();
+      updateRideEstimate();
+      updateCartUI();
+      renderOrdersView();
+      renderSellerView();
+      renderRiderView();
+      renderAdminDashboard();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#universal-search-input') && !e.target.closest('#mobile-universal-search-input') && !e.target.closest('#desktop-search-dropdown') && !e.target.closest('#mobile-search-dropdown')) {
+        hideSearchSuggestions();
+      }
+      if (!e.target.closest('#seller-item-name') && !e.target.closest('#seller-suggestions-dropdown')) {
+        document.getElementById('seller-suggestions-dropdown')?.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        hydrateLogoSlots();
+        selectAuthRole('customer');
+        applySettingsToUI();
+        renderCategories();
+        renderProducts();
+        renderRideOptionsCards();
+        syncRideDistance(3);
+        updateCartUI();
+        renderOrdersView();
+      } catch (err) {
+        // Safe initialization fallback
+      }
+    });
+  </script>
+</body>
+</html>
